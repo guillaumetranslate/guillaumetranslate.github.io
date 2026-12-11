@@ -451,7 +451,7 @@ body.app-locked{overflow:hidden}
       <span class="switch"><input type="checkbox" id="toggleAdFree" checked><span class="track"></span><span class="thumb"></span></span>
     </label>
     <label class="toggle-item">
-      <span>Réduction de bruit<small>Qualité studio : voix plus nette, bruits de fond réduits pendant l'enregistrement</small></span>
+      <span>Réduction de bruit<small>Qualité studio : bruit de fond réduit, voix forte, claire et régulière</small></span>
       <span class="switch"><input type="checkbox" id="toggleNoiseReduction" checked><span class="track"></span><span class="thumb"></span></span>
     </label>
     <div class="toggle-item">
@@ -1794,11 +1794,11 @@ body.app-locked{overflow:hidden}
       var ctx=new AC();
       if(ctx.state==='suspended'){ try{ ctx.resume(); }catch(e){} }
       var source=ctx.createMediaStreamSource(rawStream);
-      var highpass=ctx.createBiquadFilter(); highpass.type='highpass'; highpass.frequency.value=85; highpass.Q.value=0.7;
+      var highpass=ctx.createBiquadFilter(); highpass.type='highpass'; highpass.frequency.value=105; highpass.Q.value=0.8;
       var gateGain=ctx.createGain(); gateGain.gain.value=1;
       var comp=ctx.createDynamicsCompressor();
-      comp.threshold.value=-24; comp.knee.value=18; comp.ratio.value=3; comp.attack.value=0.008; comp.release.value=0.24;
-      var makeup=ctx.createGain(); makeup.gain.value=1.12;
+      comp.threshold.value=-27; comp.knee.value=12; comp.ratio.value=4.5; comp.attack.value=0.004; comp.release.value=0.2;
+      var makeup=ctx.createGain(); makeup.gain.value=1.25;
       var analyser=ctx.createAnalyser(); analyser.fftSize=2048;
       var dest=ctx.createMediaStreamDestination();
       source.connect(highpass); highpass.connect(gateGain); gateGain.connect(comp); comp.connect(makeup); makeup.connect(analyser); analyser.connect(dest);
@@ -1810,12 +1810,156 @@ body.app-locked{overflow:hidden}
           if(floatBuf){ analyser.getFloatTimeDomainData(floatBuf); var sum=0; for(i=0;i<floatBuf.length;i++){ sum+=floatBuf[i]*floatBuf[i]; } rms=Math.sqrt(sum/floatBuf.length); }
           else if(byteBuf){ analyser.getByteTimeDomainData(byteBuf); var sumB=0; for(i=0;i<byteBuf.length;i++){ v=(byteBuf[i]-128)/128; sumB+=v*v; } rms=Math.sqrt(sumB/byteBuf.length); }
           else return;
-          var target=(rms<0.004)?0.12:1; /* sous le seuil : souffle et fond atténués entre les mots, jamais coupés brutalement */
+          var target=(rms<0.005)?0.07:1; /* sous le seuil : souffle et fond fortement atténués entre les mots, jamais coupés brutalement */
           gateGain.gain.setTargetAtTime(target,ctx.currentTime,target<1?0.03:0.015);
         }catch(e){}
       },60);
       return {stream:dest.stream,cleanup:function(){ clearInterval(gateTimer); try{ dest.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} try{ ctx.close(); }catch(e){} }};
     }catch(e){ return null; }
+  }
+
+  /* ================= Post-traitement studio de la prise (après l'arrêt, avant l'état « en attente ») =================
+     Appliqué seulement si « Réduction de bruit » est actif, sans rien afficher :
+     décodage -> passe-haut + coupe du souffle aigu + égalisation de présence + compression forte (hors-ligne)
+     -> porte de bruit ferme entre les mots + rognage des silences de début/fin (analyse par trames de 10 ms)
+     -> normalisation automatique du niveau : pic amené à -3 dB, limiteur doux anti-saturation
+     -> ré-encodage WAV 16 bits. Le moindre échec renvoie la prise brute, inchangée. */
+  function blobToArrayBuffer(blob){
+    if(blob.arrayBuffer) return blob.arrayBuffer();
+    return new Promise(function(resolve,reject){
+      var fr=new FileReader();
+      fr.onload=function(){ resolve(fr.result); };
+      fr.onerror=function(){ reject(fr.error||new Error('lecture')); };
+      fr.readAsArrayBuffer(blob);
+    });
+  }
+  function encodeWavBlob(channels,sampleRate,start,end){
+    var numCh=channels.length, len=end-start, bytes=44+len*numCh*2;
+    var ab=new ArrayBuffer(bytes), view=new DataView(ab);
+    function wstr(off,s){ for(var i=0;i<s.length;i++) view.setUint8(off+i,s.charCodeAt(i)); }
+    wstr(0,'RIFF'); view.setUint32(4,bytes-8,true); wstr(8,'WAVE'); wstr(12,'fmt ');
+    view.setUint32(16,16,true); view.setUint16(20,1,true); view.setUint16(22,numCh,true);
+    view.setUint32(24,sampleRate,true); view.setUint32(28,sampleRate*numCh*2,true);
+    view.setUint16(32,numCh*2,true); view.setUint16(34,16,true);
+    wstr(36,'data'); view.setUint32(40,len*numCh*2,true);
+    var off=44;
+    for(var i=start;i<end;i++){
+      for(var c=0;c<numCh;c++){
+        var s=channels[c][i]; if(s>0.98) s=0.98; else if(s<-0.98) s=-0.98;
+        view.setInt16(off,Math.round(s*32767),true); off+=2;
+      }
+    }
+    return new Blob([ab],{type:'audio/wav'});
+  }
+  function processStudioBlob(rawBlob){
+    var fallback={blob:rawBlob,mime:(rawBlob&&rawBlob.type)||'audio/webm'};
+    return new Promise(function(resolve){
+      var settled=false;
+      function done(out){ if(!settled){ settled=true; resolve(out||fallback); } }
+      try{
+        var AC=window.AudioContext||window.webkitAudioContext;
+        var OfflineAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+        if(!AC||!OfflineAC||!rawBlob||!rawBlob.size){ done(fallback); return; }
+        blobToArrayBuffer(rawBlob).then(function(ab){
+          var decodeCtx=new AC();
+          var onDecoded=function(decoded){
+            try{ decodeCtx.close(); }catch(e){}
+            try{ renderStudio(decoded,done,fallback); }
+            catch(e){ done(fallback); }
+          };
+          var onDecodeError=function(){ try{ decodeCtx.close(); }catch(e){} done(fallback); };
+          var dp=null;
+          try{ dp=decodeCtx.decodeAudioData(ab,onDecoded,onDecodeError); }
+          catch(e){ onDecodeError(); return; }
+          if(dp&&dp.catch) dp.catch(function(){ /* le rappel d'erreur gère déjà le repli */ });
+        }).catch(function(){ done(fallback); });
+      }catch(e){ done(fallback); }
+    });
+  }
+  function renderStudio(decoded,done,fallback){
+    var sr=decoded.sampleRate, len=decoded.length, numCh=decoded.numberOfChannels;
+    if(!len||!sr){ done(fallback); return; }
+    var OfflineAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    var off=new OfflineAC(numCh,len,sr);
+    var src=off.createBufferSource(); src.buffer=decoded;
+    var hp=off.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=110; hp.Q.value=0.9;
+    var lp=off.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=8200; lp.Q.value=0.4;
+    var mud=off.createBiquadFilter(); mud.type='peaking'; mud.frequency.value=320; mud.Q.value=1.0; mud.gain.value=-3;
+    var presence=off.createBiquadFilter(); presence.type='peaking'; presence.frequency.value=3000; presence.Q.value=0.9; presence.gain.value=5.5;
+    var air=off.createBiquadFilter(); air.type='highshelf'; air.frequency.value=6500; air.gain.value=2.5;
+    var comp=off.createDynamicsCompressor();
+    comp.threshold.value=-30; comp.knee.value=10; comp.ratio.value=10; comp.attack.value=0.002; comp.release.value=0.18;
+    src.connect(hp); hp.connect(lp); lp.connect(mud); mud.connect(presence); presence.connect(air); air.connect(comp); comp.connect(off.destination);
+    src.start(0);
+    var rendered=false;
+    function onRendered(buf){
+      if(rendered) return; rendered=true;
+      try{ finishStudio(buf,done,fallback); }
+      catch(e){ done(fallback); }
+    }
+    off.oncomplete=function(ev){ onRendered(ev.renderedBuffer); };
+    var p=null;
+    try{ p=off.startRendering(); }catch(e){ done(fallback); return; }
+    if(p&&p.then) p.then(onRendered,function(){ done(fallback); });
+  }
+  function finishStudio(rendered,done,fallback){
+    var sr=rendered.sampleRate, len=rendered.length, numCh=rendered.numberOfChannels;
+    var channels=[], c, i, f;
+    for(c=0;c<numCh;c++) channels.push(new Float32Array(rendered.getChannelData(c)));
+    /* Analyse par trames de 10 ms (RMS du mélange des canaux) */
+    var frameSize=Math.max(1,Math.floor(sr*0.01));
+    var numFrames=Math.max(1,Math.ceil(len/frameSize));
+    var frameRms=new Float32Array(numFrames);
+    for(f=0;f<numFrames;f++){
+      var s0=f*frameSize, s1=Math.min(len,s0+frameSize), sum=0, n=0;
+      for(i=s0;i<s1;i++){ var m=0; for(c=0;c<numCh;c++) m+=channels[c][i]; m/=numCh; sum+=m*m; n++; }
+      frameRms[f]=n?Math.sqrt(sum/n):0;
+    }
+    var sorted=Array.prototype.slice.call(frameRms).sort(function(a,b){ return a-b; });
+    var noiseFloor=sorted[Math.floor(sorted.length*0.15)]||0;
+    var peakRms=sorted[sorted.length-1]||0;
+    if(peakRms<=0.0005){ done(fallback); return; } /* prise quasi silencieuse : on ne touche à rien */
+    var gateThresh=Math.max(noiseFloor*4,0.012);
+    if(gateThresh>peakRms*0.5) gateThresh=peakRms*0.35;
+    /* Porte de bruit : gain progressif sous le seuil (souffle atténué), maintien court après la voix */
+    var gateFrame=new Float32Array(numFrames), hang=0;
+    var hangFrames=8; /* 80 ms */
+    for(f=0;f<numFrames;f++){
+      var r=frameRms[f];
+      if(r>=gateThresh){ hang=hangFrames; gateFrame[f]=1; }
+      else{
+        var prog=Math.max(0.03,Math.pow(r/gateThresh,1.6)*0.9);
+        if(hang>0){ hang--; gateFrame[f]=Math.max(prog,0.5); }
+        else gateFrame[f]=prog;
+      }
+    }
+    /* Rognage : première / dernière trame de voix, avec petite marge */
+    var firstF=-1, lastF=-1;
+    for(f=0;f<numFrames;f++){ if(frameRms[f]>=gateThresh){ if(firstF<0) firstF=f; lastF=f; } }
+    if(firstF<0){ done(fallback); return; }
+    var start=Math.max(0,firstF*frameSize-Math.floor(sr*0.06));
+    var end=Math.min(len,(lastF+1)*frameSize+Math.floor(sr*0.18));
+    if(end-start<Math.floor(sr*0.15)){ done(fallback); return; } /* trop court : prise brute */
+    /* Application de la porte, gain lissé échantillon par échantillon (aucun clic) */
+    var openCoef=1-Math.exp(-1/(sr*0.003)), closeCoef=1-Math.exp(-1/(sr*0.05)), g=1;
+    for(i=0;i<len;i++){
+      var target=gateFrame[Math.min(numFrames-1,Math.floor(i/frameSize))];
+      g+=(target-g)*(target>g?openCoef:closeCoef);
+      for(c=0;c<numCh;c++) channels[c][i]*=g;
+    }
+    /* Normalisation : pic visé -3 dB (0,708), gain plafonné à +32 dB, limiteur doux au-delà de 0,85 */
+    var peak=0;
+    for(i=start;i<end;i++) for(c=0;c<numCh;c++){ var a=Math.abs(channels[c][i]); if(a>peak) peak=a; }
+    if(peak<=0.0005){ done(fallback); return; }
+    var gain=Math.min(0.708/peak,40);
+    for(i=start;i<end;i++){
+      for(c=0;c<numCh;c++){
+        var y=channels[c][i]*gain, ay=Math.abs(y);
+        if(ay>0.85){ var sgn=y<0?-1:1; y=sgn*(0.85+0.14*Math.tanh((ay-0.85)/0.14)); }
+        channels[c][i]=y;
+      }
+    }
+    done({blob:encodeWavBlob(channels,sr,start,end),mime:'audio/wav'});
   }
 
   /* ================= Banque : enregistrement (MediaRecorder) ================= */
@@ -1854,7 +1998,19 @@ body.app-locked{overflow:hidden}
         stream.getTracks().forEach(function(t){ t.stop(); });
         if(proc){ try{ proc.cleanup(); }catch(e){} proc=null; }
         var usedMime=recorder.mimeType||mime||'audio/webm';
-        finishRecording(id,card,new Blob(chunks,{type:usedMime}),usedMime);
+        var rawBlob=new Blob(chunks,{type:usedMime});
+        if(!noiseReductionEnabled){ finishRecording(id,card,rawBlob,usedMime); return; }
+        /* Arrêt immédiat de l'affichage d'enregistrement, puis post-traitement studio
+           silencieux : la prise n'apparaît « en attente » qu'une fois nettoyée et normalisée.
+           En cas d'échec du traitement, processStudioBlob renvoie la prise brute. */
+        if(activeRec){ clearInterval(activeRec.timerInt); activeRec=null; }
+        card.classList.remove('recording');
+        var recLbl=card.querySelector('.rec-label'); if(recLbl) recLbl.textContent='● Réenregistrer';
+        processStudioBlob(rawBlob).then(function(out){
+          finishRecording(id,card,out.blob,out.mime);
+        }).catch(function(){
+          finishRecording(id,card,rawBlob,usedMime);
+        });
       };
       activeRec={id:id,recorder:recorder,stream:stream,card:card,startedAt:Date.now(),timerInt:null};
       card.classList.add('recording');
