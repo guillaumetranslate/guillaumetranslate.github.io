@@ -1,0 +1,2118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<meta name="theme-color" content="#14B8A6"/>
+<link rel="icon" href="data:,"/>
+<title>G-Translate — Traducteur vocal Français • Malagasy • English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7FAFB; --surface:#FFFFFF; --surface2:#EEF6F5; --border:#E2EDEB;
+  --text:#0F172A; --muted:#64748B; --muted2:#94A3B8;
+  --accent:#14B8A6; --accent-dark:#0F766E; --accent-light:#CCFBF1;
+  --accent-soft:#F0FDF9;
+  --danger:#EF4444; --danger-bg:#FEF2F2;
+  --warning:#F59E0B; --warning-bg:#FFFBEB;
+  --shadow:0 8px 30px rgba(15,23,42,.08); --shadow-sm:0 2px 12px rgba(15,23,42,.06);
+  --radius:20px; --rec:#D92D20;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0B1220; --surface:#111827; --surface2:#1E293B; --border:#1E293B; --text:#F1F5F9; --muted:#94A3B8; --muted2:#64748B; --accent-light:#134E4A; --accent-soft:#0F2E2B; --shadow:0 8px 30px rgba(0,0,0,.35); --rec:#FF6B5E; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Plus Jakarta Sans","Noto Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-dark)}
+button{font-family:inherit;cursor:pointer}
+button,select,input,textarea,[role="button"]{min-height:44px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.shell{max-width:520px;margin:0 auto;padding:0 16px 96px}
+@media(min-width:640px){.shell{padding-top:18px}.shell.wide{max-width:880px}}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 2px 12px;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--accent);display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;letter-spacing:-.02em;box-shadow:0 6px 16px rgba(20,184,166,.35);flex-shrink:0}
+.brand h1{font-size:22px;line-height:1;margin:0;font-weight:800;letter-spacing:-.03em}
+.brand p{margin:3px 0 0;font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.2}
+.status-pill{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);padding:8px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:var(--shadow-sm)}
+.dot{width:8px;height:8px;border-radius:50%;background:#22C55E;flex-shrink:0}
+.dot.listening{background:#EF4444;animation:blink 1s infinite}
+.dot.translating{background:var(--warning)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Onglets de vue */
+.view-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:5px;box-shadow:var(--shadow-sm);margin-bottom:12px}
+.view-tab{border:none;background:transparent;border-radius:10px;font-weight:800;font-size:14px;color:var(--muted);padding:10px 8px;min-height:46px}
+.view-tab.active{background:var(--accent);color:#fff}
+.view-tab .tab-count{font-weight:700;font-size:12px;opacity:.85}
+
+.toggles{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;box-shadow:var(--shadow-sm)}
+.toggle-item{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;min-width:150px;padding:6px 2px}
+.toggle-item span{font-size:13.5px;font-weight:600}
+.toggle-item small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:1px}
+.switch{position:relative;width:46px;height:26px;flex-shrink:0;display:inline-block}
+.switch input{appearance:none;-webkit-appearance:none;width:46px;height:26px;min-height:26px;background:#CBD5E1;border-radius:999px;margin:0;cursor:pointer;position:relative;transition:.2s;border:none;flex-shrink:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{transform:translateX(20px)}
+@media (prefers-color-scheme: dark){.switch input{background:#334155}.switch input:checked{background:var(--accent)}}
+
+.langbar{margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:12px;display:grid;grid-template-columns:1fr 48px 1fr;align-items:center;gap:8px;box-shadow:var(--shadow-sm)}
+.lang-select{width:100%}
+.lang-select label{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 4px}
+.lang-select select{width:100%;border:1.5px solid var(--border);background:var(--surface2);border-radius:12px;padding:10px 10px;font-size:15px;font-weight:700;color:var(--text);appearance:none}
+.swap-btn{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--border);background:var(--accent-soft);color:var(--accent-dark);display:grid;place-items:center;font-size:20px;margin-top:18px;transition:.2s}
+.swap-btn:active{transform:rotate(180deg)}
+.lang-code{text-align:center;font-size:11px;font-weight:700;color:var(--muted);margin-top:6px;letter-spacing:.08em}
+.error-banner{display:none;margin-top:12px;background:var(--danger-bg);border:1px solid #FECACA;color:#991B1B;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+.error-banner.show{display:flex;gap:10px;align-items:flex-start}
+.error-banner button{margin-left:auto;flex-shrink:0;background:#fff;border:1px solid #FECACA;border-radius:999px;padding:6px 10px;min-height:36px;font-weight:700;font-size:12px}
+.info-banner{margin-top:10px;background:var(--warning-bg);border:1px solid #FDE68A;color:#92400E;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.45;display:none}
+.info-banner.show{display:block}
+.offline-note{margin-top:10px;background:var(--accent-soft);border:1px solid var(--accent-light);color:var(--accent-dark);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.5}
+@media (prefers-color-scheme: dark){.error-banner{background:#450A0A;color:#FECACA;border-color:#7F1D1D}.info-banner{background:#451A03;color:#FDE68A;border-color:#78350F}.offline-note{color:#5EEAD4}}
+
+.speak-card{margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:22px 18px 18px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden}
+.speak-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent)}
+.speak-card h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.speak-card .hint{margin:6px auto 0;color:var(--muted);font-size:13.5px;line-height:1.5;max-width:360px}
+.mic-wrap{position:relative;width:180px;height:180px;margin:18px auto 6px;display:grid;place-items:center}
+.ring{position:absolute;border-radius:50%;border:2px solid var(--accent);opacity:0;pointer-events:none}
+.ring.r1{width:120px;height:120px}.ring.r2{width:150px;height:150px}.ring.r3{width:180px;height:180px}
+.is-listening .ring{animation:pulse 2s ease-out infinite}
+.is-listening .ring.r2{animation-delay:.45s}.is-listening .ring.r3{animation-delay:.9s}
+@keyframes pulse{0%{transform:scale(.82);opacity:.55}100%{transform:scale(1.08);opacity:0}}
+.mic-btn{width:96px;height:96px;border-radius:50%;border:none;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 12px 28px rgba(20,184,166,.45);position:relative;z-index:2;transition:.2s}
+.mic-btn:active{transform:scale(.96)}
+.mic-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.mic-btn:disabled:active{transform:none}
+.speak-card .rec-locked{text-align:center;margin:8px auto 0;max-width:340px}
+.mic-btn.listening{background:#EF4444;box-shadow:0 12px 28px rgba(239,68,68,.4)}
+.mic-btn svg{width:38px;height:38px}
+.mic-state{font-size:13px;font-weight:700;color:var(--accent-dark);min-height:20px}
+.mic-state.listening{color:#DC2626}
+.live-box{margin-top:14px;text-align:left;background:var(--surface2);border-radius:16px;padding:14px}
+.live-box label{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.live-source{margin:8px 0 0;font-size:15px;line-height:1.55;color:var(--muted);min-height:24px;word-break:break-word}
+.live-source .final{color:var(--text);font-weight:600}
+.live-trans-wrap{margin-top:12px;border-top:1px dashed var(--border);padding-top:12px}
+.live-trans{margin:6px 0 0;font-size:20px;line-height:1.45;font-weight:700;color:var(--accent-dark);min-height:30px;word-break:break-word}
+@media (prefers-color-scheme: dark){.live-trans{color:#5EEAD4}}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block;animation:bounce .9s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
+.actions-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.action-btn{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--border);background:var(--surface);border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--text);min-height:44px}
+.action-btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.action-btn:disabled{opacity:.45;cursor:not-allowed}
+.text-card{margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:var(--shadow-sm)}
+.text-card h3{margin:0 0 4px;font-size:15px;font-weight:800}
+.text-card p{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.5}
+.text-row{display:flex;gap:8px}
+.text-row textarea{flex:1;border:1.5px solid var(--border);border-radius:14px;padding:12px;font-family:inherit;font-size:15px;line-height:1.5;resize:vertical;min-height:52px;background:var(--surface);color:var(--text)}
+.text-row textarea::placeholder{color:var(--muted2)}
+.btn-translate{background:var(--accent);color:#fff;border:none;border-radius:14px;padding:0 18px;font-weight:800;font-size:14px;white-space:nowrap;min-height:52px}
+.char-count{font-size:11px;color:var(--muted);text-align:right;margin-top:6px}
+.conv-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px;gap:10px}
+.conv-head h2{font-size:17px;margin:0;font-weight:800}
+.conv-head p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.clear-btn{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px;min-height:40px}
+.bubble{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px 14px 10px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.bubble .src{font-size:14px;color:var(--muted);line-height:1.55}
+.bubble .tr{font-size:19px;line-height:1.45;font-weight:700;color:var(--text);margin-top:6px;word-break:break-word}
+.bubble .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.bubble time{font-size:11.5px;color:var(--muted2);font-weight:600}
+.bubble-actions{display:flex;gap:6px}
+.icon-btn{width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;font-size:16px}
+.empty{background:var(--surface);border:1.5px dashed var(--border);border-radius:18px;padding:22px 16px;text-align:center;color:var(--muted)}
+.empty strong{color:var(--text);display:block;font-size:15px;margin-bottom:4px}
+.empty p{margin:0;font-size:13.5px;line-height:1.55}
+.examples{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.example-chip{border:1px solid var(--border);background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;min-height:40px}
+.foot{margin-top:20px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.foot strong{color:var(--text)}
+.foot ul{margin:8px 0 0;padding-left:18px}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:84px;background:#0F172A;color:#fff;padding:11px 16px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;background:var(--accent-dark);color:#fff;z-index:80;display:none;flex-direction:column;padding:24px}
+.overlay.open{display:flex}
+.overlay .close{align-self:flex-end;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 16px;font-weight:800;min-height:44px}
+.overlay .big-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:720px;margin:0 auto;width:100%}
+.overlay .big-src{font-size:18px;opacity:.85;line-height:1.5}
+.overlay .big-tr{font-size:clamp(32px,8vw,56px);line-height:1.15;font-weight:800;margin-top:16px;word-break:break-word}
+.overlay .big-hint{margin-top:20px;opacity:.8;font-size:13px}
+
+/* Résumé banque (vue traducteur) */
+.bank-summary{margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow-sm)}
+.bank-summary h3{margin:0;font-size:13.5px;font-weight:800}
+.bank-summary p{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.voice-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.voice-status{font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--border)}
+.voice-status.ready{background:var(--accent-soft);color:var(--accent-dark);border-color:var(--accent-light)}
+.btn-small{border:1.5px solid var(--border);background:var(--surface);border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;min-height:40px;color:var(--text)}
+.btn-small.danger{color:#B91C1C}
+.btn-small.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.progress-wrap{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:12px 0 6px;display:none}
+.progress-wrap.show{display:block}
+.progress-bar{height:100%;width:0%;background:var(--accent);border-radius:999px;transition:width .25s}
+.progress-label{font-size:12px;color:var(--muted);min-height:18px}
+
+/* ===== Section Banque vocale ===== */
+.bank-intro h2{font-size:20px;margin:4px 0 6px;font-weight:800;letter-spacing:-.02em}
+.bank-intro p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
+.mic-card{margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-sm);padding:16px}
+.mic-card.granted{border-color:var(--accent)}
+.mic-card [hidden]{display:none !important}
+.mic-head{display:flex;align-items:center;gap:10px}
+.mic-head svg{flex:0 0 auto;color:var(--accent-dark)}
+.mic-head h3{font-size:16px;margin:0}
+.mic-text{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.mic-status{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-weight:700;font-size:13.5px;flex-wrap:wrap}
+.mic-dot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:#D98A06}
+.mic-card[data-state="granted"] .mic-dot{background:var(--accent)}
+.mic-card[data-state="denied"] .mic-dot,.mic-card[data-state="insecure"] .mic-dot,.mic-card[data-state="unsupported"] .mic-dot{background:var(--danger)}
+.mic-allow-btn{width:100%;min-height:52px;font-size:16px;margin-top:14px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.mic-note{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.mic-card.granted .mic-text,.mic-card.granted .mic-note{display:none}
+.mic-ok{display:none;margin:8px 0 0;color:var(--accent-dark);font-weight:700;font-size:13.5px}
+.mic-card.granted .mic-ok{display:block}
+.mic-alert{margin-top:14px;background:var(--warning-bg);color:#92400E;border:1px solid #FDE68A;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5}
+@media (prefers-color-scheme: dark){.mic-alert{background:#451A03;color:#FDE68A;border-color:#78350F}}
+.mic-alert p{margin:0 0 8px}.mic-alert p:last-child{margin-bottom:0}
+.mic-alert h4{font-size:13.5px;margin:14px 0 4px}
+.mic-alert ol{margin:0;padding-left:20px}.mic-alert li{margin:3px 0}
+.mic-alert code{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:0 5px;font-size:.88em;overflow-wrap:anywhere}
+.mic-help{margin-top:12px;background:var(--warning-bg);border:1.5px solid #FDE68A;color:#78350F;border-radius:16px;padding:14px 16px;font-size:13.5px;line-height:1.55;box-shadow:var(--shadow-sm);text-align:left}
+.mic-help[hidden]{display:none !important}
+.mic-help h3{margin:0 0 6px;font-size:15.5px;font-weight:800;color:inherit}
+.mic-help p{margin:0 0 6px}
+.mic-help ol{margin:8px 0 8px;padding-left:20px}
+.mic-help li{margin:4px 0}
+.mic-help .mic-help-extra{font-size:12.5px;opacity:.9;margin-top:6px}
+.mic-help-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mic-help-actions .btn{flex:1 1 auto}
+@media (prefers-color-scheme: dark){.mic-help{background:#451A03;color:#FDE68A;border-color:#78350F}}
+.rec-locked{display:none;font-size:12.5px;color:#92400E;margin:10px 0 0}
+body.mic-locked .rec-locked{display:block}
+@media (prefers-color-scheme: dark){.rec-locked{color:#FDE68A}}
+.bank-toolbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 12px;margin-top:6px;border-bottom:1px solid var(--border)}
+.progress-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.progress-label2{font-weight:800;font-size:15px}
+.progress-label2 span{color:var(--accent-dark)}
+.progress-hint{font-size:12.5px;color:var(--muted)}
+.bar{height:10px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);overflow:hidden;margin:8px 0 12px}
+.bar>i{display:block;height:100%;width:0%;background:var(--accent);border-radius:99px;transition:width .35s ease}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters input[type="search"]{flex:1 1 160px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;min-height:44px}
+.filters select{flex:1 1 140px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}
+.filter-count{margin:10px 2px 0;font-size:13.5px;font-weight:700;color:var(--accent-dark)}
+.filter-count:empty{display:none}
+.export-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-weight:700;min-height:44px;font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.small{min-height:40px;padding:8px 13px;font-size:13px}
+.btn.danger{color:#B91C1C}
+.btn.rec{border-color:var(--rec);color:var(--rec)}
+.btn.rec.recording{background:var(--rec);color:#fff;border-color:var(--rec)}
+.export-status{font-size:12.5px;color:var(--muted)}
+.cat-head{margin:26px 0 4px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-dark);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cat-head .cat-count{letter-spacing:0;text-transform:none;font-weight:600;color:var(--muted);font-size:12.5px}
+.phrase-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);padding:14px;margin-top:10px}
+.phrase-card.done{border-color:var(--accent)}
+.card-top{display:flex;align-items:flex-start;gap:10px}
+.card-id{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:4px 8px;margin-top:2px;font-variant-numeric:tabular-nums}
+.card-texts{flex:1;min-width:0}
+.card-texts .fr{font-size:13.5px;color:var(--muted);margin:0}
+.card-texts .mg{font-size:19px;line-height:1.3;margin:3px 0 0;font-weight:700;overflow-wrap:break-word}
+.badge{flex:0 0 auto;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--surface2);color:var(--muted);border:1px solid var(--border);margin-top:2px;white-space:nowrap}
+.phrase-card.done .badge{background:var(--accent-soft);color:var(--accent-dark);border-color:transparent}
+.rec-zone{margin-top:12px;border-top:1px dashed var(--border);padding-top:12px}
+.rec-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rec-dot{width:11px;height:11px;border-radius:50%;background:var(--rec);display:none}
+.recording .rec-dot{display:inline-block;animation:blink 1s ease-in-out infinite}
+.rec-timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--rec);display:none}
+.recording .rec-timer{display:inline}
+.rec-tip{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.rec-state{font-size:12.5px;color:var(--muted)}
+.player{display:none;margin-top:12px}
+.player.show{display:block}
+.player audio{width:100%;height:44px;display:block}
+.player-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mic-error{display:none;margin-top:12px;background:var(--warning-bg);color:#92400E;border:1px solid #FDE68A;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5}
+.mic-error.show{display:block}
+.bank-empty{display:none;text-align:center;color:var(--muted);padding:36px 16px;font-size:14px}
+.bank-empty.show{display:block}
+.transfer-box{margin-top:22px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:var(--shadow-sm)}
+.transfer-box h3{margin:0;font-size:14px;font-weight:800}
+.transfer-box p{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.55}
+[hidden]{display:none !important}
+
+/* Bouton flottant banque vocale (petit, rond, bas-gauche, icône seule) */
+.bank-fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:52px;height:52px;min-height:52px;border-radius:50%;border:none;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(20,184,166,.45);z-index:55;padding:0}
+.bank-fab:active{transform:scale(.94)}
+.bank-fab svg{width:26px;height:26px}
+
+/* Panneau traduction en haut de l'écran principal */
+.trans-panel{margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.trans-panel .live-box{margin-top:0}
+.trans-panel .live-trans{font-size:24px}
+
+/* Formulaire « Ajouter mes propres mots » + réhausseur de volume */
+.add-card,.vol-card{margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-sm);padding:16px}
+.add-card h3,.vol-card h3{margin:0;font-size:15.5px;font-weight:800}
+.add-card p,.vol-card p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.add-card label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:12px}
+.add-card input{width:100%;margin-top:5px;padding:11px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:15px;min-height:46px}
+.add-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.vol-row{display:flex;align-items:center;gap:14px;margin-top:10px}
+.vol-row input[type="range"]{flex:1;min-height:44px;accent-color:var(--accent);padding:0}
+.vol-value{font-weight:800;font-size:16px;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.entry-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px dashed var(--border);padding-top:12px}
+
+/* Barre supérieure de la banque : retour (flèche blanche, cercle vert) + micro seul */
+.bank-topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 0 2px}
+.back-circle{width:48px;height:48px;min-height:48px;border-radius:50%;border:none;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(20,184,166,.35);padding:0;flex-shrink:0}
+.back-circle:active{transform:scale(.94)}
+.back-circle svg{width:24px;height:24px}
+.mic-top-btn{width:48px;height:48px;min-height:48px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);color:var(--accent-dark);display:grid;place-items:center;padding:0;box-shadow:var(--shadow-sm);flex-shrink:0}
+.mic-top-btn svg{width:24px;height:24px}
+.mic-top-btn.granted{background:var(--accent);border-color:var(--accent);color:#fff}
+.mic-top-btn.denied{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
+.mic-top-btn:active{transform:scale(.94)}
+.vol-card .vol-row{margin-top:0}
+.custom-section{margin-top:2px}
+.custom-section .cat-head{margin-top:18px}
+.custom-empty{font-size:13px;color:var(--muted);background:var(--surface);border:1.5px dashed var(--border);border-radius:14px;padding:14px;text-align:center;margin-top:10px}
+.custom-empty[hidden]{display:none !important}
+/* ===== Amélioration interface : hiérarchie, lisibilité, tactile, petits écrans ===== */
+::selection{background:var(--accent-light)}
+.topbar{padding:18px 2px 14px}
+.logo{background:linear-gradient(145deg,#2DD4BF,var(--accent) 55%,var(--accent-dark));box-shadow:0 8px 20px rgba(20,184,166,.38)}
+.status-pill{padding:9px 13px}
+.toggles,.langbar,.text-card,.add-card,.vol-card,.transfer-box,.bank-summary{border-radius:18px}
+.speak-card{border-radius:26px;padding:26px 18px 20px;margin-top:16px}
+.speak-card::before{height:5px;background:linear-gradient(90deg,var(--accent),#2DD4BF)}
+.speak-card h2{font-size:23px}
+.mic-wrap{width:190px;height:190px;margin-top:20px}
+.ring.r1{width:126px;height:126px}.ring.r2{width:158px;height:158px}.ring.r3{width:190px;height:190px}
+.mic-btn{width:104px;height:104px;background:linear-gradient(145deg,#2DD4BF,var(--accent) 60%,var(--accent-dark));box-shadow:0 14px 32px rgba(20,184,166,.45)}
+.mic-btn.listening{background:#EF4444;box-shadow:0 14px 32px rgba(239,68,68,.42)}
+.mic-btn svg{width:42px;height:42px}
+.mic-state{font-size:14px;margin-top:4px}
+.lang-select select,.filters select{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.swap-btn{transition:transform .25s ease,background .2s ease}
+.trans-panel{border-radius:22px;padding:18px;margin-top:16px}
+.trans-panel .live-source{font-size:16px;line-height:1.6}
+.trans-panel .live-trans{font-size:clamp(25px,6.4vw,29px);line-height:1.35;font-weight:800;letter-spacing:-.01em}
+.live-trans-wrap{margin-top:14px;padding-top:14px}
+.actions-row{gap:10px;margin-top:18px}
+.action-btn{min-height:48px;padding:10px 17px;font-size:14px;transition:background .18s ease,border-color .18s ease,transform .12s ease}
+.action-btn:active{transform:scale(.97)}
+.text-card{margin-top:16px;padding:18px}
+.text-row textarea{border-radius:16px;padding:13px 14px}
+.btn-translate{border-radius:16px;min-height:54px;padding:0 20px}
+.btn-translate:active{transform:scale(.97)}
+.conv-head{margin-top:26px}
+.bubble{border-radius:20px;padding:16px 16px 12px}
+.bubble .tr{font-size:20px}
+.icon-btn{width:44px;height:44px;min-height:44px;font-size:17px}
+.example-chip{min-height:44px;padding:9px 14px}
+.clear-btn{min-height:44px;padding:9px 14px}
+.bank-fab{bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:56px;height:56px;min-height:56px;transition:transform .15s ease}
+.toast{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.phrase-card{border-radius:16px;padding:16px}
+.btn,.btn-small{min-height:46px}
+.bar>i,.progress-bar{background:linear-gradient(90deg,var(--accent),#2DD4BF)}
+.bank-topbar{padding:10px 0 4px}
+.back-circle,.mic-top-btn{width:50px;height:50px;min-height:50px}
+@media (hover:hover){
+  .action-btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .action-btn.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
+  .example-chip:hover{border-color:var(--accent)}
+  .icon-btn:hover{border-color:var(--accent);color:var(--accent-dark)}
+  .btn:hover{border-color:var(--accent)}
+  .swap-btn:hover{background:var(--accent-light)}
+}
+@media (prefers-color-scheme: dark){
+  :root{--border:#263650;--surface2:#1B2A42}
+  .lang-select select,.filters select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+  .mic-btn{box-shadow:0 14px 32px rgba(20,184,166,.3)}
+  .trans-panel .live-trans{color:#5EEAD4}
+}
+@media (max-width:420px){
+  .shell{padding:0 12px 96px}
+  .topbar{padding:14px 0 10px;gap:8px}
+  .brand h1{font-size:20px}
+  .brand p{font-size:11.5px}
+  .logo{width:40px;height:40px;border-radius:12px;font-size:20px}
+  .status-pill{padding:7px 10px;font-size:11px}
+  .toggle-item{min-width:100%}
+  .langbar{grid-template-columns:1fr 44px 1fr;padding:10px;gap:6px}
+  .swap-btn{width:44px;height:44px;margin-top:16px}
+  .lang-select select{font-size:16px;padding:10px 30px 10px 10px}
+  .speak-card{padding:22px 14px 18px}
+  .speak-card h2{font-size:21px}
+  .mic-wrap{width:164px;height:164px;margin-top:14px}
+  .ring.r1{width:110px;height:110px}.ring.r2{width:137px;height:137px}.ring.r3{width:164px;height:164px}
+  .mic-btn{width:94px;height:94px}
+  .trans-panel{padding:14px}
+  .text-row textarea,.add-card input,.filters input[type="search"],.filters select{font-size:16px}
+  .btn-translate{padding:0 15px;font-size:13.5px}
+  .actions-row{gap:8px}
+  .action-btn{padding:10px 13px;font-size:13.5px}
+  .conv-head{flex-wrap:wrap}
+  .bubble .meta{flex-wrap:wrap}
+  .export-row .btn{flex:1 1 100%}
+  .add-actions .btn{flex:1 1 auto}
+}
+@media (prefers-reduced-motion: reduce){
+  .is-listening .ring,.dots i,.dot.listening,.recording .rec-dot{animation:none !important}
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">G</div>
+      <div>
+        <h1>G-Translate</h1>
+        <p>« Qui sait, qui est capable »<br>Français • Malagasy • English, en direct</p>
+      </div>
+    </div>
+    <div class="status-pill" id="statusPill" role="status"><span class="dot" id="statusDot"></span><span id="statusText">Prêt</span></div>
+  </header>
+
+  <!-- ============ VUE TRADUCTEUR ============ -->
+  <div id="viewTranslator">
+  <div class="toggles" aria-label="Préférences">
+    <label class="toggle-item">
+      <span>Écouter le texte<small>Lire la traduction avec votre voix (banque) ou la voix native si elle existe</small></span>
+      <span class="switch"><input type="checkbox" id="toggleTts"><span class="track"></span><span class="thumb"></span></span>
+    </label>
+    <label class="toggle-item">
+      <span>Sans pub<small>Interface épurée, sans interruption</small></span>
+      <span class="switch"><input type="checkbox" id="toggleAdFree" checked><span class="track"></span><span class="thumb"></span></span>
+    </label>
+  </div>
+
+
+
+  <section class="langbar" aria-label="Choix des langues">
+    <div class="lang-select">
+      <label for="sourceLang">Je parle</label>
+      <select id="sourceLang">
+        <option value="fr" selected>Français</option>
+        <option value="en">English</option>
+      </select>
+      <div class="lang-code" id="sourceCode">FR • fr-FR</div>
+    </div>
+    <button class="swap-btn" id="swapBtn" aria-label="Changer le sens de traduction (FR vers MG, FR vers EN, EN vers FR)" title="Changer le sens : FR → MG, FR → EN, EN → FR">⇄</button>
+    <div class="lang-select">
+      <label for="targetLang">Traduire en</label>
+      <select id="targetLang">
+        <option value="mg" selected>Malagasy</option>
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+      <div class="lang-code" id="targetCode">MG • mg</div>
+    </div>
+  </section>
+
+  <div class="error-banner" id="errorBanner" role="alert"><span id="errorText"></span><button id="errorClose">Fermer</button></div>
+  <div class="offline-note" id="offlineNote" role="status" hidden>Hors ligne — traduction depuis la banque/cache si disponible. Les phrases nouvelles seront traduites dès le retour de la connexion.</div>
+  <div class="info-banner" id="voiceInfo" role="note"></div>
+
+  <div class="mic-help" id="micHelpMain" hidden role="alert" aria-live="polite">
+    <h3 class="mic-help-title">Micro bloqué</h3>
+    <p class="mic-help-intro"></p>
+    <ol class="mic-help-steps"></ol>
+    <p class="mic-help-extra"></p>
+    <div class="mic-help-actions">
+      <button type="button" class="btn primary mic-help-retry">↻ Réessayer</button>
+      <button type="button" class="btn mic-help-close">Fermer</button>
+    </div>
+  </div>
+
+  <section class="speak-card" id="speakCard" aria-label="Traduction vocale">
+    <h2 id="speakTitle">Parlez maintenant</h2>
+
+    <div class="mic-wrap" id="micWrap">
+      <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <button class="mic-btn" id="micBtn" aria-label="Démarrer ou arrêter l'écoute" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="none"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+      </button>
+    </div>
+    <div class="mic-state" id="micState">Micro prêt — touchez pour parler</div>
+
+
+  </section>
+
+  <section class="trans-panel" aria-label="Traduction en direct">
+    <div class="live-box">
+      <label id="liveSourceLabel">Vous dites • Français</label>
+      <p class="live-source" id="liveSource" aria-live="polite"><span class="final" id="liveFinal"></span><span id="liveInterim">En attente de votre voix…</span></p>
+      <div class="live-trans-wrap">
+        <label id="liveTargetLabel">Traduction • Malagasy</label>
+        <p class="live-trans" id="liveTrans" aria-live="polite">—<span class="dots" id="transDots" style="display:none"><i></i><i></i><i></i></span></p>
+      </div>
+    </div>
+    <div class="actions-row">
+      <button class="action-btn" id="btnListenCurrent" aria-label="Écouter la traduction">🔊 Écouter</button>
+      <button class="action-btn" id="btnCopyCurrent" aria-label="Copier la traduction">📋 Copier</button>
+      <button class="action-btn" id="btnShareCurrent" aria-label="Partager la traduction">↗ Partager</button>
+      <button class="action-btn primary" id="btnBigCurrent" aria-label="Afficher en grand">⛶ Grand texte</button>
+    </div>
+  </section>
+
+  <section class="text-card" aria-label="Saisie texte">
+    <h3>Pas de micro ? Tapez votre texte</h3>
+
+    <div class="text-row">
+      <textarea id="textInput" maxlength="500" rows="2" placeholder="Ex. Bonjour, comment allez-vous ?"></textarea>
+      <button class="btn-translate" id="btnTranslateText">Traduire</button>
+    </div>
+    <div class="char-count"><span id="charCount">0</span> / 500 caractères</div>
+  </section>
+
+  <div class="conv-head">
+    <div><h2>Conversation</h2><p id="convCount">Aucune phrase pour le moment • 50 max. conservées sur cet appareil</p></div>
+    <button class="clear-btn" id="btnClear">Effacer la conversation</button>
+  </div>
+  <div id="convList"></div>
+  <div class="empty" id="emptyState">
+    <strong>Essayez une première phrase</strong>
+    <p>Parlez ou tapez un exemple. Chaque phrase finalisée s’ajoute ici, avec le français en gris et le malagasy en grand.</p>
+    <div class="examples">
+      <button class="example-chip" data-example="Bonjour, comment allez-vous ?">Bonjour, comment allez-vous ?</button>
+      <button class="example-chip" data-example="Merci beaucoup pour votre aide.">Merci beaucoup pour votre aide.</button>
+      <button class="example-chip" data-example="Où se trouve la gare, s'il vous plaît ?">Où se trouve la gare ?</button>
+      <button class="example-chip" data-example="Je voudrais un café, s'il vous plaît.">Je voudrais un café</button>
+    </div>
+  </div>
+
+
+  <p style="text-align:center;font-size:12px;color:var(--muted);margin:16px 0 0">G-Translate — simple, rassurant, serviable • Conçu pour être utilisé d’une main sur téléphone</p>
+  </div><!-- /viewTranslator -->
+
+  <!-- ============ VUE BANQUE VOCALE ============ -->
+  <div id="viewBank" hidden>
+    <div class="bank-topbar">
+      <button type="button" class="back-circle" id="bankBackBtn" aria-label="Retour à la page de traduction" title="Retour au traducteur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="mic-top-btn" id="bankMicBtn" aria-label="Activer le micro" title="Activer le micro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg></button>
+    </div>
+    <div class="mic-help" id="micHelpBank" hidden role="alert" aria-live="polite">
+      <h3 class="mic-help-title">Micro bloqué</h3>
+      <p class="mic-help-intro"></p>
+      <ol class="mic-help-steps"></ol>
+      <p class="mic-help-extra"></p>
+      <div class="mic-help-actions">
+        <button type="button" class="btn primary mic-help-retry">↻ Réessayer</button>
+        <button type="button" class="btn mic-help-close">Fermer</button>
+      </div>
+    </div>
+    <section class="add-card" aria-label="Ajouter mes propres mots">
+      <h3>+ Ajouter mes propres mots</h3>
+      <label for="customFr">Mot ou phrase en français</label>
+      <input type="text" id="customFr" maxlength="200" placeholder="Ex. Le marché est ouvert" autocomplete="off">
+      <label for="customMg">Traduction en malagasy</label>
+      <input type="text" id="customMg" maxlength="200" placeholder="Ex. Misokatra ny tsena" autocomplete="off">
+      <label for="customEn">Traduction en anglais (optionnel)</label>
+      <input type="text" id="customEn" maxlength="200" placeholder="Ex. The market is open" autocomplete="off">
+      <div class="add-actions">
+        <button type="button" class="btn primary" id="customAddBtn">Ajouter à ma banque</button>
+        <button type="button" class="btn" id="customCancelBtn" hidden>Annuler la modification</button>
+        <span class="export-status" id="customStatus" aria-live="polite"></span>
+      </div>
+    </section>
+    <section class="vol-card" aria-label="Volume des enregistrements">
+      <div class="vol-row">
+        <input type="range" id="volRange" min="50" max="300" step="10" value="150" aria-label="Volume des enregistrements, en pourcentage">
+        <span class="vol-value" id="volValue">150 %</span>
+      </div>
+    </section>
+
+    <section class="custom-section" id="customSection" aria-label="Mes phrases">
+      <h2 class="cat-head" data-cat-head="custom" id="customHead">Mes phrases<span class="cat-count" id="customCount"></span></h2>
+      <div id="customList"></div>
+      <p class="custom-empty" id="customEmpty">Aucune phrase personnelle pour le moment — ajoutez-en une avec « + Ajouter mes propres mots » ci-dessus.</p>
+    </section>
+
+    <div class="bank-toolbar" role="region" aria-label="Progression et filtres de la banque">
+      <div class="progress-row">
+        <div class="progress-label2"><span id="doneCount">0</span> / 200 phrases enregistrées</div>
+        <div class="progress-hint" id="progressHint">Il vous en reste 200 — commencez par les salutations.</div>
+      </div>
+      <div class="bar" role="progressbar" aria-label="Progression des enregistrements" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" id="progressBar"><i id="progressFill"></i></div>
+      <div class="filters">
+        <input type="search" id="bankSearch" placeholder="Chercher une phrase… (ex. merci, rano, hôpital)" aria-label="Chercher une phrase" />
+        <select id="bankCatSelect" aria-label="Filtrer par catégorie"></select>
+        <select id="bankStatusSelect" aria-label="Filtrer par statut">
+          <option value="all">Toutes les phrases</option>
+          <option value="todo">À enregistrer</option>
+          <option value="done">Enregistrées</option>
+        </select>
+      </div>
+      <p class="filter-count" id="bankFilterCount" aria-live="polite"></p>
+    </div>
+
+    <main id="bankList" aria-label="Liste des phrases de la banque"></main>
+    <div class="bank-empty" id="bankEmpty">Aucune phrase ne correspond à votre recherche.<br />Essayez un autre mot, ou réinitialisez les filtres.</div>
+
+    <section class="transfer-box" aria-label="Importer ou exporter la banque">
+      <h3>💾 Sauvegarder / transférer la banque</h3>
+      <div class="export-row">
+        <button type="button" class="btn primary" id="zipBtn" disabled>⬇ Exporter le pack (.zip)</button>
+        <button type="button" class="btn" id="manifestBtn">Manifest seul (.json)</button>
+        <button type="button" class="btn" id="btnImportBank">⬆ Importer un pack (.zip)</button>
+        <button type="button" class="btn danger" id="btnDeleteBank" style="display:none">Supprimer la banque</button>
+      </div>
+      <div class="progress-wrap" id="bankProgressWrap"><div class="progress-bar" id="bankProgressBar"></div></div>
+      <div class="progress-label" id="bankProgressLabel" aria-live="polite"></div>
+      <span class="export-status" id="exportStatus" aria-live="polite"></span>
+      <input type="file" id="bankFileInput" accept=".zip,application/zip,application/x-zip-compressed" style="display:none" aria-label="Choisir le fichier zip de la banque vocale">
+    </section>
+
+  </div><!-- /viewBank -->
+</div>
+
+<button type="button" class="bank-fab" id="bankFab" aria-label="Banque vocale" title="Banque vocale">
+  <svg id="fabIconBank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
+  <svg id="fabIconBack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+</button>
+
+<div class="overlay" id="bigOverlay" role="dialog" aria-modal="true" aria-label="Traduction en plein écran">
+  <button class="close" id="bigClose">✕ Fermer</button>
+  <div class="big-wrap">
+    <div class="big-src" id="bigSrc"></div>
+    <div class="big-tr" id="bigTr"></div>
+    <div class="big-hint">Montrez cet écran à votre interlocuteur • Touchez Fermer pour revenir</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:22px">
+      <button class="close" id="bigListen" style="align-self:auto">🔊 Écouter</button>
+      <button class="close" id="bigCopy" style="align-self:auto">📋 Copier</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  /* ================= Banque : 200 phrases, 8 catégories de 25 (identifiants et textes identiques au studio) ================= */
+  var CATEGORIES=["Salutations et politesse","Se présenter et converser","Questions utiles","Chiffres, heure et argent","Se déplacer et directions","Manger et acheter","Santé, aide et urgences","Quotidien, famille et travail"];
+  var PHRASES=[
+  ["Bonjour","Salama",0],["Bonjour, comment allez-vous ?","Salama, manao ahoana ianao ?",0],["Bonjour à tous","Salama daholo ianareo",0],["Bonsoir","Salama hariva",0],["Bonne nuit","Tafandria mandry",0],["Bienvenue","Tongasoa",0],["Au revoir","Veloma",0],["À bientôt","Ho hita tsy ho ela",0],["À demain","Rahampitso indray",0],["Merci","Misaotra",0],["Merci beaucoup","Misaotra betsaka",0],["Merci infiniment","Misaotra indrindra",0],["S'il vous plaît","Azafady",0],["Excusez-moi","Azafady tompoko",0],["Pardon","Azafady indrindra",0],["Oui","Eny",0],["Non","Tsia",0],["D'accord","Eny, ekeko",0],["Pas de problème","Tsy misy olana",0],["De rien","Tsy misy fisaorana",0],["Félicitations","Arahabaina",0],["Bonne chance","Mirary soa",0],["Bon voyage","Tongava soa",0],["Prenez soin de vous","Tandremo tsara ny tenanao",0],["Je vous souhaite une bonne santé","Mirary fahasalamana ho anao aho",0],
+  ["Je m'appelle Faly","Faly no anarako",1],["Enchanté de vous rencontrer","Faly mihaona aminao aho",1],["Comment t'appelles-tu ?","Iza no anaranao ?",1],["D'où venez-vous ?","Avy aiza ianao ?",1],["Je viens de Madagascar","Avy eto Madagasikara aho",1],["J'habite à Antananarivo","Mipetraka eto Antananarivo aho",1],["Quel âge avez-vous ?","Firy taona ianao ?",1],["Je parle un peu malagasy","Miteny malagasy kely aho",1],["Je parle français","Miteny frantsay aho",1],["Je ne parle pas bien malagasy","Tsy mahay miteny malagasy tsara aho",1],["Je suis en train d'apprendre","Mianatra aho izao",1],["Que faites-vous dans la vie ?","Inona no asanao ?",1],["Je travaille","Miasa aho",1],["Je suis étudiant","Mpianatra aho",1],["C'est mon ami","Namako ity",1],["C'est ma famille","Fianakaviako ity",1],["Je suis heureux","Faly aho",1],["Je suis fatigué","Vizana aho",1],["Je suis occupé","Sahirana aho",1],["Je suis prêt","Vonona aho",1],["Je comprends","Azoko izany",1],["Je ne comprends pas","Tsy azoko izany",1],["Répétez, s'il vous plaît","Avereno, azafady",1],["Parlez lentement, s'il vous plaît","Mitenena miadana, azafady",1],["Pouvez-vous m'aider ?","Afaka manampy ahy ve ianao ?",1],
+  ["Qu'est-ce que c'est ?","Inona izany ?",2],["Où est-ce ?","Aiza izany ?",2],["Quand est-ce ?","Rahoviana izany ?",2],["Pourquoi ?","Nahoana ?",2],["Comment ?","Ahoana ?",2],["Qui est-ce ?","Iza izany ?",2],["Combien ?","Firy ?",2],["Lequel ?","Iza amin'ireto ?",2],["Est-ce que c'est loin ?","Lavitra ve izany ?",2],["Est-ce que c'est prêt ?","Vonona ve izany ?",2],["Est-ce que je peux entrer ?","Afaka miditra ve aho ?",2],["Est-ce que je peux m'asseoir ?","Afaka mipetraka ve aho ?",2],["Avez-vous compris ?","Azonao ve izany ?",2],["Tu viens ?","Ho avy ve ianao ?",2],["Où allez-vous ?","Handeha aiza ianao ?",2],["Qu'est-ce que tu fais ?","Inona no ataonao ?",2],["Qu'est-ce que tu veux ?","Inona no ilainao ?",2],["C'est à qui ?","An'iza izany ?",2],["À quelle heure ?","Amin'ny firy ?",2],["Quel jour sommes-nous ?","Andro inona androany ?",2],["C'est vrai ?","Marina ve izany ?",2],["C'est possible ?","Azo atao ve izany ?",2],["Vous êtes sûr ?","Azonao antoka ve izany ?",2],["Qu'est-ce qui se passe ?","Inona no mitranga ?",2],["Tout va bien ?","Tsara daholo ve ?",2],
+  ["Un","Iray",3],["Deux","Roa",3],["Trois","Telo",3],["Quatre","Efatra",3],["Cinq","Dimy",3],["Six","Enina",3],["Sept","Fito",3],["Huit","Valo",3],["Neuf","Sivy",3],["Dix","Folo",3],["Vingt","Roapolo",3],["Cent","Zato",3],["Mille","Arivo",3],["Aujourd'hui","Androany",3],["Demain","Rahampitso",3],["Hier","Omaly",3],["Maintenant","Izao",3],["Plus tard","Aoriana kely",3],["Le matin","Maraina",3],["L'après-midi","Tolakandro",3],["Le soir","Hariva",3],["La nuit","Alina",3],["Quelle heure est-il ?","Amin'ny firy izao ?",3],["Il est midi","Mitataovovonana izao",3],["J'ai de l'argent","Manam-bola aho",3],
+  ["Où sont les toilettes ?","Aiza ny trano fidiovana ?",4],["À gauche","Ankavia",4],["À droite","Ankavanana",4],["Tout droit","Mahitsy",4],["En haut","Ambony",4],["En bas","Ambany",4],["Près","Akaiky",4],["Loin","Lavitra",4],["Arrêtez ici, s'il vous plaît","Ajanony eto, azafady",4],["Je veux aller à l'aéroport","Te handeha any amin'ny seranam-piaramanidina aho",4],["Je veux aller à l'hôtel","Te handeha any amin'ny hotely aho",4],["Où est la gare ?","Aiza ny gara ?",4],["Où est l'arrêt de bus ?","Aiza ny fijanonan'ny bus ?",4],["Un taxi, s'il vous plaît","Taxi, azafady",4],["Combien de temps ?","Maharitra hafiriana ?",4],["C'est par ici","Aty izany",4],["C'est par là","Any izany",4],["Tournez à gauche","Mivily ankavia",4],["Tournez à droite","Mivily ankavanana",4],["Je suis perdu","Very lalana aho",4],["Pouvez-vous me montrer sur la carte ?","Afaka asehonao ahy amin'ny sarintany ve ?",4],["Allons-y","Andeha isika",4],["Attendez-moi ici","Andraso eto aho",4],["Je pars maintenant","Handeha aho izao",4],["Bon retour à la maison","Tongava soa any an-trano",4],
+  ["J'ai faim","Noana aho",5],["J'ai soif","Mangetaheta aho",5],["Je voudrais de l'eau","Mila rano aho",5],["Je voudrais du riz","Mila vary aho",5],["Le repas est délicieux","Matsiro ny sakafo",5],["L'addition, s'il vous plaît","Ny faktiora, azafady",5],["Combien ça coûte ?","Ohatrinona izany ?",5],["C'est trop cher","Lafo loatra izany",5],["Pouvez-vous baisser le prix ?","Afaka ampidinina ve ny vidiny ?",5],["Je veux acheter ceci","Te hividy ity aho",5],["Je regarde seulement","Mijery fotsiny aho",5],["Avez-vous plus grand ?","Misy lehibe kokoa ve ?",5],["Avez-vous plus petit ?","Misy kely kokoa ve ?",5],["Quelle taille ?","Habe inona ?",5],["Quelle couleur ?","Loko inona ?",5],["Rouge","Mena",5],["Bleu","Manga",5],["Vert","Maitso",5],["Blanc","Fotsy",5],["Noir","Mainty",5],["C'est bon","Tsara izany",5],["C'est mauvais","Ratsy izany",5],["Je n'aime pas","Tsy tiako",5],["J'aime beaucoup","Tiako be",5],["C'est fini","Vita izany",5],
+  ["J'ai besoin d'aide","Mila fanampiana aho",6],["Au secours !","Vonjeo !",6],["Appelez une ambulance","Antsoy ny ambulansy",6],["Appelez la police","Antsoy ny polisy",6],["Je suis malade","Marary aho",6],["J'ai mal à la tête","Marary ny lohako",6],["J'ai mal au ventre","Marary ny kiboko",6],["J'ai de la fièvre","Manavy aho",6],["Je suis blessé","Maratra aho",6],["Où est l'hôpital ?","Aiza ny hopitaly ?",6],["Où est la pharmacie ?","Aiza ny farmasia ?",6],["J'ai besoin d'un médecin","Mila dokotera aho",6],["C'est urgent","Maika izany",6],["Attention !","Tandremo !",6],["Doucement","Moramora",6],["Ne vous inquiétez pas","Aza manahy",6],["Tout va bien se passer","Hilamina ny zava-drehetra",6],["Il y a des choses que je ne supporte pas","Misy zavatra tsy zakako",6],["J'ai besoin de repos","Mila miala sasatra aho",6],["Buvez de l'eau","Misotroa rano",6],["Asseyez-vous","Mipetraha",6],["Reposez-vous","Miala sasatra",6],["Comment vous sentez-vous ?","Manao ahoana ny fahatsapanao ?",6],["Je me sens mieux","Tsara kokoa aho izao",6],["Merci pour votre aide","Misaotra tamin'ny fanampianao",6],
+  ["Bonjour maman","Salama neny",7],["Bonjour papa","Salama dada",7],["Les enfants","Ny ankizy",7],["Mon frère","Ny anadahiko",7],["Ma sœur","Ny anabaviko",7],["À la maison","Any an-trano",7],["Je rentre à la maison","Hody any an-trano aho",7],["Je vais au travail","Handeha hiasa aho",7],["Je vais à l'école","Handeha any an-tsekoly aho",7],["Il faut travailler","Tsy maintsy miasa",7],["C'est l'heure de manger","Fotoana hisakafoanana izao",7],["C'est l'heure de dormir","Fotoana hatoriana izao",7],["Lève-toi","Mifohaza",7],["Viens ici","Avia eto",7],["Assieds-toi ici","Mipetraha eto",7],["Écoute-moi","Mihainoa ahy",7],["Regarde","Jereo",7],["Attends un instant","Andraso kely",7],["Dépêche-toi","Haingana",7],["On se voit plus tard","Mbola hihaona isika aoriana",7],["Bonne journée","Mirary tontolo andro mahafinaritra",7],["Bon travail","Mahavita soa amin'ny asa",7],["À table !","Andao hisakafo !",7],["Je t'aime","Tiako ianao",7],["Au revoir et merci","Veloma ary misaotra",7]
+  ];
+  function padId(n){ return ("00"+n).slice(-3); }
+  function phraseById(id){ for(var i=0;i<PHRASES.length;i++){ if(padId(i+1)===id) return {id:id,fr:PHRASES[i][0],mg:PHRASES[i][1],cat:PHRASES[i][2]}; } return null; }
+
+  /* ================= Phrases personnelles (« Mes phrases ») ================= */
+  var customPhrases=[]; /* {id, fr, mg, en} — proposées par l'utilisateur */
+  function customById(id){ for(var i=0;i<customPhrases.length;i++){ if(customPhrases[i].id===id) return customPhrases[i]; } return null; }
+  function anyEntryById(id){
+    var p=phraseById(id); if(p) return p;
+    var c=customById(id); if(c) return {id:c.id,fr:c.fr,mg:c.mg,en:c.en||'',custom:true};
+    return null;
+  }
+  var customSeq=0;
+  function newCustomId(){
+    var id;
+    do{ customSeq++; id='perso-'+Date.now().toString(36)+'-'+customSeq; }while(customById(id)||phraseById(id));
+    return id;
+  }
+
+  /* ================= État traducteur ================= */
+  var sourceLang='fr', targetLang='mg';
+  var isListening=false, recognition=null, finalTranscript='', currentTranslation='', currentSource='';
+  var debounceTimer=null, abortCtrl=null, seq=0;
+  var cache=new Map();
+  var history=[];
+  var HISTORY_KEY='mahay_history_v1';
+
+  function normalizeKey(text){
+    if(!text) return '';
+    var t=String(text).toLowerCase().trim().replace(/\s+/g,' ');
+    t=t.replace(/[\s.!?…;:]+$/,'').trim();
+    return t;
+  }
+  /* Correspondances banque : texte normalisé -> entrée (prédéfinies + personnelles) */
+  var bankByFr={}, bankByMg={}, bankByEn={};
+  function rebuildTextMaps(){
+    bankByFr={}; bankByMg={}; bankByEn={};
+    PHRASES.forEach(function(p,idx){
+      var entry={id:padId(idx+1),fr:p[0],mg:p[1],en:'',cat:p[2]};
+      bankByFr[normalizeKey(p[0])]=entry;
+      bankByMg[normalizeKey(p[1])]=entry;
+    });
+    customPhrases.forEach(function(c){
+      var entry={id:c.id,fr:c.fr,mg:c.mg,en:c.en||'',custom:true};
+      var kf=normalizeKey(c.fr), km=normalizeKey(c.mg), ke=normalizeKey(c.en||'');
+      if(kf&&!bankByFr[kf]) bankByFr[kf]=entry;
+      if(km&&!bankByMg[km]) bankByMg[km]=entry;
+      if(ke&&!bankByEn[ke]) bankByEn[ke]=entry;
+    });
+  }
+  rebuildTextMaps();
+  function bankEntryForSource(text, srcLang){
+    var key=normalizeKey(text); if(!key) return null;
+    if(srcLang==='fr') return bankByFr[key]||null;
+    if(srcLang==='mg') return bankByMg[key]||null;
+    if(srcLang==='en') return bankByEn[key]||null;
+    return null;
+  }
+  /* Traduction exacte hors-ligne depuis la banque (sens autorisés : FR→MG, FR→EN, EN→FR) */
+  function bankTranslate(text, srcLang, tgtLang){
+    var entry=bankEntryForSource(text,srcLang); if(!entry) return null;
+    var out = tgtLang==='fr' ? entry.fr : (tgtLang==='mg' ? entry.mg : (entry.en||''));
+    return out ? out : null;
+  }
+
+  /* ================= Traduction locale hors-ligne : cache persistant, correspondance approchée, mot à mot ================= */
+  /* Normalisation poussée pour les recherches locales : minuscules, accents et ponctuation retirés */
+  function looseNorm(s){
+    var t=String(s||'').toLowerCase();
+    try{ t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,''); }catch(e){}
+    return t.replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+  }
+  /* Cache persistant des traductions déjà obtenues en ligne : relu hors-ligne, clé sens + texte normalisé */
+  var TR_CACHE_KEY='mahay_tr_cache_v1';
+  var trCacheStore={};
+  try{ var rawTrCache=localStorage.getItem(TR_CACHE_KEY); if(rawTrCache){ var parsedTrCache=JSON.parse(rawTrCache); if(parsedTrCache&&typeof parsedTrCache==='object') trCacheStore=parsedTrCache; } }catch(e){}
+  function trCacheKey(src,tgt,text){ return src+'|'+tgt+'|'+normalizeKey(text); }
+  function trCacheGet(src,tgt,text){ var v=trCacheStore[trCacheKey(src,tgt,text)]; return (typeof v==='string'&&v)?v:null; }
+  function trCachePut(src,tgt,text,tr){
+    if(!tr) return;
+    trCacheStore[trCacheKey(src,tgt,text)]=tr;
+    var keys=Object.keys(trCacheStore);
+    if(keys.length>400){ keys.slice(0,keys.length-400).forEach(function(k){ delete trCacheStore[k]; }); }
+    try{ localStorage.setItem(TR_CACHE_KEY,JSON.stringify(trCacheStore)); }catch(e){}
+  }
+  /* Correspondance approchée : meilleure phrase de la banque (prédéfinies + « Mes phrases »), score de Dice sur les mots normalisés */
+  function fuzzyBankTranslate(text,src,tgt){
+    var q=looseNorm(text); if(!q) return null;
+    var qWords=q.split(' ');
+    /* Retirer la formule de politesse « s il vous plait » de la recherche : elle fausse le choix de la meilleure phrase */
+    for(var pi=0;pi+3<qWords.length;pi++){
+      if(qWords[pi]==='s'&&qWords[pi+1]==='il'&&qWords[pi+2]==='vous'&&qWords[pi+3]==='plait'){ qWords.splice(pi,4); pi--; }
+    }
+    if(!qWords.length) qWords=q.split(' ');
+    var best=null,bestScore=0,bestInter=0;
+    function consider(entryFr,entryMg,entryEn){
+      var candTxt=src==='fr'?entryFr:(src==='en'?entryEn:'');
+      var outTxt=tgt==='fr'?entryFr:(tgt==='mg'?entryMg:(entryEn||''));
+      if(!candTxt||!outTxt) return;
+      var c=looseNorm(candTxt); if(!c) return;
+      if(c===q){ if(bestScore<1){ bestScore=1; bestInter=qWords.length; best=outTxt; } return; }
+      var cWords=c.split(' ');
+      var counts={};
+      cWords.forEach(function(w){ counts[w]=(counts[w]||0)+1; });
+      var inter=0;
+      qWords.forEach(function(w){ if(counts[w]>0){ inter++; counts[w]--; } });
+      var score=(2*inter)/(qWords.length+cWords.length);
+      if(score>bestScore+0.000001||(Math.abs(score-bestScore)<=0.000001&&inter>bestInter)){ bestScore=score; bestInter=inter; best=outTxt; }
+    }
+    PHRASES.forEach(function(p){ consider(p[0],p[1],''); });
+    customPhrases.forEach(function(c){ consider(c.fr,c.mg,c.en||''); });
+    return (best&&bestScore>=0.6)?best:null;
+  }
+  /* Petit dictionnaire local intégré : mots courants FR↔MG et FR↔EN (EN→FR obtenu par inversion) */
+  function buildDict(raw){
+    var d={};
+    Object.keys(raw).forEach(function(k){ var lk=looseNorm(k); if(lk&&!(lk in d)) d[lk]=raw[k]; });
+    return d;
+  }
+  var RAW_FR_MG={
+    'je':'aho','moi':'ahy','tu':'ianao','vous':'ianao','il':'izy','elle':'izy','nous':'isika','ils':'izy ireo','elles':'izy ireo',
+    'bonjour':'salama','bonsoir':'salama hariva','merci':'misaotra','beaucoup':'betsaka','oui':'eny','non':'tsia','pardon':'azafady',
+    "s'il vous plaît":'azafady','excusez-moi':'azafady tompoko',
+    'eau':'rano','riz':'vary','café':'kafe','thé':'dite','pain':'mofo','viande':'hena','poisson':'trondro','fruit':'voankazo','légumes':'legioma','sel':'sira','sucre':'siramamy',
+    'maison':'trano','argent':'bola','prix':'vidiny','marché':'tsena','magasin':'fivarotana','route':'lalana','voiture':'fiara','avion':'fiaramanidina','bateau':'sambo','vélo':'bisikileta',
+    'hôpital':'hopitaly','médecin':'dokotera','pharmacie':'farmasia','école':'sekoly','gare':'gara','hôtel':'hotely','aéroport':'seranam-piaramanidina','toilettes':'trano fidiovana','ville':'tanàna','village':'tanàna kely',
+    'homme':'lehilahy','femme':'vehivavy','enfant':'ankizy','enfants':'ankizy','ami':'namana','famille':'fianakaviana','maman':'neny','papa':'dada','frère':'anadahy','sœur':'anabavy','personne':'olona','gens':'olona',
+    'grand':'lehibe','petit':'kely','bon':'tsara','bonne':'tsara','mauvais':'ratsy','chaud':'mafana','froid':'mangatsiaka','nouveau':'vaovao','vieux':'antitra','vite':'haingana','lentement':'moramora','facile':'mora','difficile':'sarotra','cher':'lafo','prêt':'vonona',
+    'manger':'mihinana','boire':'misotro','dormir':'matory','travailler':'miasa','aller':'mandeha','venir':'ho avy','voir':'mahita','regarder':'mijery','écouter':'mihaino','parler':'miteny','aider':'manampy','acheter':'mividy','vendre':'mivarotra','donner':'manome','prendre':'maka','vouloir':'mila','veux':'mila','veut':'mila','voudrais':'mila','vais':'handeha','va':'handeha','allez':'mandeha','pouvoir':'afaka','savoir':'mahay','comprendre':'mahazo','attendre':'miandry','chercher':'mitady','trouver':'mahita','aimer':'tia','entrer':'miditra','sortir':'mivoaka','partir':'mandeha','arriver':'tonga','rester':'mitoetra',
+    "aujourd'hui":'androany','demain':'rahampitso','hier':'omaly','maintenant':'izao','matin':'maraina','après-midi':'tolakandro','soir':'hariva','nuit':'alina','jour':'andro','heure':'ora','temps':'fotoana','semaine':'herinandro','toujours':'foana','souvent':'matetika','parfois':'indraindray',
+    'où':'aiza','quand':'rahoviana','comment':'ahoana','pourquoi':'nahoana','qui':'iza','combien':'ohatrinona',
+    'ici':'eto','là':'any','loin':'lavitra','près':'akaiky','gauche':'ankavia','droite':'ankavanana','haut':'ambony','bas':'ambany',
+    'avec':"amin'ny",'pour':'ho','dans':'ao','sur':'ambony','sous':'ambany','et':'ary','ou':'na','mais':'fa','parce que':'satria','si':'raha','aussi':'koa','très':'tena','peu':'kely',
+    'malade':'marary','fatigué':'vizana','faim':'noana','soif':'mangetaheta','aide':'fanampiana','problème':'olana','urgent':'maika','content':'faly','triste':'malahelo','peur':'tahotra','travail':'asa','argent':'bola'
+  };
+  var RAW_FR_EN={
+    'bonjour':'hello','bonsoir':'good evening','merci':'thank you','beaucoup':'a lot','oui':'yes','non':'no','pardon':'sorry',
+    "s'il vous plaît":'please','excusez-moi':'excuse me',
+    'je':'I','tu':'you','vous':'you','il':'he','elle':'she','nous':'we','ils':'they',
+    'eau':'water','riz':'rice','café':'coffee','thé':'tea','pain':'bread','viande':'meat','poisson':'fish','fruit':'fruit',
+    'maison':'house','argent':'money','prix':'price','marché':'market','magasin':'shop','route':'road','voiture':'car','avion':'plane','bateau':'boat',
+    'hôpital':'hospital','médecin':'doctor','pharmacie':'pharmacy','école':'school','gare':'station','hôtel':'hotel','aéroport':'airport','ville':'city','village':'village',
+    'homme':'man','femme':'woman','enfant':'child','enfants':'children','ami':'friend','famille':'family','personne':'person',
+    'grand':'big','petit':'small','bon':'good','bonne':'good','mauvais':'bad','chaud':'hot','froid':'cold','nouveau':'new','vite':'fast','lentement':'slowly','facile':'easy','difficile':'difficult','cher':'expensive','prêt':'ready',
+    'manger':'eat','boire':'drink','dormir':'sleep','travailler':'work','aller':'go','venir':'come','voir':'see','regarder':'look','écouter':'listen','parler':'speak','aider':'help','acheter':'buy','vendre':'sell','donner':'give','prendre':'take','vouloir':'want','veux':'want','veut':'wants','voudrais':'would like','vais':'go','va':'goes','allez':'go','pouvoir':'can','savoir':'know','comprendre':'understand','attendre':'wait','chercher':'look for','aimer':'like','entrer':'enter','partir':'leave','arriver':'arrive',
+    "aujourd'hui":'today','demain':'tomorrow','hier':'yesterday','maintenant':'now','matin':'morning','soir':'evening','nuit':'night','jour':'day','heure':'hour','temps':'time',
+    'où':'where','quand':'when','comment':'how','pourquoi':'why','qui':'who','combien':'how much',
+    'ici':'here','là':'there','loin':'far','près':'near','gauche':'left','droite':'right',
+    'avec':'with','pour':'for','dans':'in','sur':'on','et':'and','ou':'or','mais':'but','aussi':'also','très':'very','peu':'a little',
+    'malade':'sick','fatigué':'tired','aide':'help','problème':'problem','urgent':'urgent','content':'happy','travail':'work'
+  };
+  var DICT_FR_MG=buildDict(RAW_FR_MG);
+  var DICT_FR_EN=buildDict(RAW_FR_EN);
+  var DICT_EN_FR={};
+  Object.keys(RAW_FR_EN).forEach(function(fr){ var enKey=looseNorm(RAW_FR_EN[fr]); if(enKey&&!(enKey in DICT_EN_FR)) DICT_EN_FR[enKey]=fr; });
+  /* Compléter FR→MG avec les paires d'un seul mot déjà présentes dans la banque (chiffres, couleurs…) */
+  PHRASES.forEach(function(p){
+    var fw=looseNorm(p[0]), mw=looseNorm(p[1]);
+    if(fw&&mw&&fw.indexOf(' ')===-1&&mw.indexOf(' ')===-1&&!(fw in DICT_FR_MG)){
+      DICT_FR_MG[fw]=String(p[1]).replace(/[\s.!?…]+$/,'').toLowerCase();
+    }
+  });
+  function dictFor(src,tgt){
+    if(src==='fr'&&tgt==='mg') return DICT_FR_MG;
+    if(src==='fr'&&tgt==='en') return DICT_FR_EN;
+    if(src==='en'&&tgt==='fr') return DICT_EN_FR;
+    return null;
+  }
+  /* Traduction mot à mot : utilisée seulement si au moins la moitié des mots sont connus (et au moins 2 mots traduits) */
+  function wordByWordTranslate(text,src,tgt){
+    var dict=dictFor(src,tgt); if(!dict) return null;
+    var tokens=String(text).trim().split(/\s+/);
+    var total=0,hit=0,out=[];
+    tokens.forEach(function(tok){
+      var key=looseNorm(tok);
+      if(!key){ out.push(tok); return; }
+      total++;
+      if(dict[key]){ hit++; out.push(dict[key]); } else out.push(tok);
+    });
+    if(total<2||hit<2||(hit/total)<0.5) return null;
+    var res=out.join(' ').replace(/\s+([,.!?…])/g,'$1');
+    res=res.charAt(0).toUpperCase()+res.slice(1);
+    var end=String(text).trim().slice(-1);
+    if((end==='?'||end==='!'||end==='.')&&res.slice(-1)!==end) res+=end;
+    return res;
+  }
+  /* Ordre de recherche locale, avant tout appel réseau : banque exacte → cache persistant → correspondance approchée → mot à mot */
+  function localTranslate(text,src,tgt,full){
+    var exact=bankTranslate(text,src,tgt); if(exact) return exact;
+    var stored=trCacheGet(src,tgt,text); if(stored) return stored;
+    if(full){
+      var fz=fuzzyBankTranslate(text,src,tgt); if(fz) return fz;
+      var wb=wordByWordTranslate(text,src,tgt); if(wb) return wb;
+    }
+    return null;
+  }
+
+  /* ================= Banque : stockage IndexedDB ================= */
+  var BANK_DB_NAME='mahay_voice_bank_db';
+  var BANK_DB_VERSION=2;
+  var BANK_STORE='audios';
+  var CUSTOM_STORE='custom';
+  var recordings={}; /* id -> {blob,url,ext,mime} */
+  var bankMap=new Map(); /* clé MG normalisée -> {id,fr,mg,blob} */
+  var bankLoaded=false, bankLoadPromise=null;
+
+  function openBankDB(){
+    return new Promise(function(resolve,reject){
+      if(!('indexedDB' in window)){ reject(new Error('indexeddb-unavailable')); return; }
+      var req=indexedDB.open(BANK_DB_NAME,BANK_DB_VERSION);
+      req.onupgradeneeded=function(){ var db=req.result; if(!db.objectStoreNames.contains(BANK_STORE)) db.createObjectStore(BANK_STORE,{keyPath:'id'}); if(!db.objectStoreNames.contains(CUSTOM_STORE)) db.createObjectStore(CUSTOM_STORE,{keyPath:'id'}); };
+      req.onsuccess=function(){ resolve(req.result); };
+      req.onerror=function(){ reject(req.error||new Error('indexeddb-open-failed')); };
+    });
+  }
+  function bankPutOne(row){
+    return openBankDB().then(function(db){
+      return new Promise(function(resolve,reject){
+        var tx=db.transaction(BANK_STORE,'readwrite');
+        tx.objectStore(BANK_STORE).put(row);
+        tx.oncomplete=function(){ try{db.close();}catch(e){} resolve(true); };
+        tx.onerror=function(){ try{db.close();}catch(e){} reject(tx.error||new Error('indexeddb-write-failed')); };
+      });
+    });
+  }
+  function bankDeleteOne(id){
+    return openBankDB().then(function(db){
+      return new Promise(function(resolve){
+        var tx=db.transaction(BANK_STORE,'readwrite');
+        tx.objectStore(BANK_STORE).delete(id);
+        tx.oncomplete=function(){ try{db.close();}catch(e){} resolve(true); };
+        tx.onerror=function(){ try{db.close();}catch(e){} resolve(false); };
+      });
+    }).catch(function(){ return false; });
+  }
+  function bankReadAll(){
+    return openBankDB().then(function(db){
+      return new Promise(function(resolve,reject){
+        var tx=db.transaction(BANK_STORE,'readonly');
+        var req=tx.objectStore(BANK_STORE).getAll();
+        req.onsuccess=function(){ var rows=req.result||[]; try{db.close();}catch(e){} resolve(rows); };
+        req.onerror=function(){ try{db.close();}catch(e){} reject(req.error||new Error('indexeddb-read-failed')); };
+      });
+    }).catch(function(){ return []; });
+  }
+  function bankStoreAll(rows){
+    return openBankDB().then(function(db){
+      return new Promise(function(resolve,reject){
+        var tx=db.transaction(BANK_STORE,'readwrite');
+        var store=tx.objectStore(BANK_STORE);
+        var cr=store.clear();
+        cr.onsuccess=function(){ rows.forEach(function(r){ store.put(r); }); };
+        tx.oncomplete=function(){ try{db.close();}catch(e){} resolve(true); };
+        tx.onerror=function(){ try{db.close();}catch(e){} reject(tx.error||new Error('indexeddb-write-failed')); };
+      });
+    });
+  }
+  function bankClearAll(){
+    return openBankDB().then(function(db){
+      return new Promise(function(resolve){
+        var tx=db.transaction(BANK_STORE,'readwrite');
+        tx.objectStore(BANK_STORE).clear();
+        tx.oncomplete=function(){ try{db.close();}catch(e){} resolve(true); };
+        tx.onerror=function(){ try{db.close();}catch(e){} resolve(false); };
+      });
+    }).catch(function(){ return false; });
+  }
+  /* Phrases personnelles : définitions stockées dans la même base */
+  function customReadAll(){
+    return openBankDB().then(function(db){
+      return new Promise(function(resolve,reject){
+        var tx=db.transaction(CUSTOM_STORE,'readonly');
+        var req=tx.objectStore(CUSTOM_STORE).getAll();
+        req.onsuccess=function(){ var rows=req.result||[]; try{db.close();}catch(e){} resolve(rows); };
+        req.onerror=function(){ try{db.close();}catch(e){} reject(req.error||new Error('indexeddb-read-failed')); };
+      });
+    }).catch(function(){ return []; });
+  }
+  function customPutOne(row){
+    return openBankDB().then(function(db){
+      return new Promise(function(resolve,reject){
+        var tx=db.transaction(CUSTOM_STORE,'readwrite');
+        tx.objectStore(CUSTOM_STORE).put(row);
+        tx.oncomplete=function(){ try{db.close();}catch(e){} resolve(true); };
+        tx.onerror=function(){ try{db.close();}catch(e){} reject(tx.error||new Error('indexeddb-write-failed')); };
+      });
+    });
+  }
+  function customDeleteOne(id){
+    return openBankDB().then(function(db){
+      return new Promise(function(resolve){
+        var tx=db.transaction(CUSTOM_STORE,'readwrite');
+        tx.objectStore(CUSTOM_STORE).delete(id);
+        tx.oncomplete=function(){ try{db.close();}catch(e){} resolve(true); };
+        tx.onerror=function(){ try{db.close();}catch(e){} resolve(false); };
+      });
+    }).catch(function(){ return false; });
+  }
+  function bankMimeFromName(name){
+    var n=(name||'').toLowerCase();
+    if(n.slice(-4)==='.mp3') return 'audio/mpeg';
+    if(n.slice(-4)==='.wav') return 'audio/wav';
+    if(n.slice(-5)==='.webm') return 'audio/webm';
+    if(n.slice(-4)==='.m4a') return 'audio/mp4';
+    if(n.slice(-4)==='.ogg') return 'audio/ogg';
+    if(n.slice(-5)==='.opus') return 'audio/ogg';
+    return 'audio/mpeg';
+  }
+  function extForMime(mime){
+    mime=mime||'';
+    if(mime.indexOf('mp4')!==-1) return 'mp4';
+    if(mime.indexOf('ogg')!==-1) return 'ogg';
+    if(mime.indexOf('mpeg')!==-1) return 'mp3';
+    if(mime.indexOf('wav')!==-1) return 'wav';
+    return 'webm';
+  }
+  function rebuildBankMap(){
+    bankMap.clear();
+    Object.keys(recordings).forEach(function(id){
+      var rec=recordings[id]; var ph=anyEntryById(id); if(!rec||!ph) return;
+      var key=normalizeKey(ph.mg);
+      if(key) bankMap.set(key,{id:id,fr:ph.fr,mg:ph.mg,categorie:ph.custom?'Mes phrases':CATEGORIES[ph.cat],blob:rec.blob});
+    });
+  }
+  function applyRowsToRecordings(rows){
+    Object.keys(recordings).forEach(function(id){ if(recordings[id].url) { try{URL.revokeObjectURL(recordings[id].url);}catch(e){} } });
+    recordings={};
+    (rows||[]).forEach(function(r){
+      if(!r||!r.id||!r.blob) return;
+      if(!anyEntryById(r.id)) return; /* phrases intégrées + phrases personnelles */
+      var mime=r.mime||(r.blob&&r.blob.type)||'audio/webm';
+      recordings[r.id]={blob:r.blob,url:URL.createObjectURL(r.blob),ext:r.ext||extForMime(mime),mime:mime};
+    });
+    rebuildBankMap();
+  }
+  function ensureBankLoaded(){
+    if(bankLoaded) return Promise.resolve(Object.keys(recordings).length);
+    if(bankLoadPromise) return bankLoadPromise;
+    bankLoadPromise=Promise.all([customReadAll(),bankReadAll()]).then(function(res){
+      customPhrases=(res[0]||[]).filter(function(c){ return c&&c.id&&c.fr&&c.mg; }).map(function(c){ return {id:String(c.id),fr:String(c.fr),mg:String(c.mg),en:c.en?String(c.en):''}; });
+      rebuildTextMaps();
+      applyRowsToRecordings(res[1]); bankLoaded=true;
+      renderBank();
+      return Object.keys(recordings).length;
+    }).catch(function(){ bankLoaded=true; return 0; });
+    return bankLoadPromise;
+  }
+  function findBankEntry(text){
+    var key=normalizeKey(text); if(!key) return null;
+    return bankMap.get(key)||null;
+  }
+
+  /* ================= Import / export .zip ================= */
+  function importBankZip(file,onProgress){
+    if(!window.JSZip) return Promise.reject(new Error('jszip-unavailable'));
+    return window.JSZip.loadAsync(file).then(function(zip){
+      var manifestFile=null; var names=Object.keys(zip.files);
+      for(var i=0;i<names.length;i++){ var base=names[i].split('/').pop().toLowerCase(); if(base==='manifest.json'&&!zip.files[names[i]].dir){ manifestFile=zip.files[names[i]]; break; } }
+      if(!manifestFile) throw new Error('manifest-missing');
+      return manifestFile.async('string').then(function(txt){
+        var parsed; try{ parsed=JSON.parse(txt); }catch(e){ throw new Error('manifest-invalid'); }
+        var list=Array.isArray(parsed)?parsed:(parsed.phrases||parsed.entries||parsed.items||[]);
+        if(!list||!list.length) throw new Error('manifest-empty');
+        var byFull={}, byBase={};
+        names.forEach(function(nm){ if(!zip.files[nm].dir){ byFull[nm]=zip.files[nm]; byBase[nm.split('/').pop()]=zip.files[nm]; } });
+        var imported={}; var skipped=0; var chain=Promise.resolve(); var doneCount=0;
+        list.forEach(function(item){
+          chain=chain.then(function(){
+            doneCount++;
+            var fichier=item&&(item.fichier||item.file||item.audio||'');
+            var id=item&&item.id!=null?String(item.id):null;
+            var entry=id?anyEntryById(id):null;
+            /* Compatibilité studio : retrouver l'id par le texte MG si l'id du pack diffère */
+            if(!entry){
+              var byMg=item&&item.mg?bankByMg[normalizeKey(item.mg)]:null;
+              if(byMg){ id=byMg.id; entry=byMg; }
+            }
+            /* Entrée personnelle du pack : recréer la phrase dans « Mes phrases » */
+            if(!entry&&item&&item.fr&&item.mg){
+              id=(id&&!anyEntryById(id))?id:newCustomId();
+              var def={id:id,fr:String(item.fr),mg:String(item.mg),en:item.en?String(item.en):''};
+              customPhrases.push(def);
+              customPutOne(def).catch(function(){});
+              rebuildTextMaps();
+              entry=anyEntryById(id);
+            }
+            var zf=fichier?(byFull[fichier]||byBase[String(fichier).split('/').pop()]||null):null;
+            if(!item||!id||!entry||!zf){ skipped++; if(onProgress) onProgress(doneCount,list.length); return; }
+            return zf.async('blob').then(function(rawBlob){
+              var mime=bankMimeFromName(fichier);
+              var blob=(rawBlob&&rawBlob.type&&rawBlob.type.indexOf('audio')===0)?rawBlob:new Blob([rawBlob],{type:mime});
+              imported[id]={id:id,fr:entry.fr,mg:entry.mg,categorie:entry.custom?'Mes phrases':CATEGORIES[entry.cat],fichier:'audio/'+id+'.'+extForMime(blob.type||mime),blob:blob,mime:blob.type||mime,ext:extForMime(blob.type||mime)};
+              if(onProgress) onProgress(doneCount,list.length);
+            }).catch(function(){ skipped++; });
+          });
+        });
+        return chain.then(function(){
+          var ids=Object.keys(imported);
+          if(!ids.length) throw new Error('no-audio-found');
+          var saves=ids.map(function(id){ return bankPutOne(imported[id]); });
+          return Promise.all(saves).then(function(){
+            ids.forEach(function(id){
+              var old=recordings[id]; if(old&&old.url){ try{URL.revokeObjectURL(old.url);}catch(e){} }
+              recordings[id]={blob:imported[id].blob,url:URL.createObjectURL(imported[id].blob),ext:imported[id].ext,mime:imported[id].mime};
+              syncCardAfterChange(id);
+            });
+            rebuildBankMap(); bankLoaded=true; renderBank();
+            return {count:ids.length,skipped:skipped,total:list.length};
+          });
+        });
+      });
+    });
+  }
+  function buildManifest(){
+    var out=PHRASES.map(function(p,idx){
+      var id=padId(idx+1); var rec=recordings[id];
+      return {id:id,fr:p[0],mg:p[1],categorie:CATEGORIES[p[2]],fichier:rec?('audio/'+id+'.'+rec.ext):null,enregistre:!!rec};
+    });
+    customPhrases.forEach(function(c){
+      var rec=recordings[c.id];
+      out.push({id:c.id,fr:c.fr,mg:c.mg,en:c.en||null,categorie:'Mes phrases',personnel:true,fichier:rec?('audio/'+c.id+'.'+rec.ext):null,enregistre:!!rec});
+    });
+    return out;
+  }
+
+  /* ================= Lecture : banque d'abord, sinon voix native mg, jamais de voix française pour le malagasy ================= */
+  var ttsProvider={
+    voices:[],mgVoice:null,frVoice:null,enVoice:null,
+    speaking:false,currentBankAudio:null,currentBankUrl:null,resumeAfterSpeak:false,
+    refresh:function(){
+      if(!('speechSynthesis' in window)) return;
+      this.voices=window.speechSynthesis.getVoices()||[];
+      this.mgVoice=this.voices.find(function(v){return (v.lang||'').toLowerCase().indexOf('mg')===0;})||null;
+      this.frVoice=this.voices.find(function(v){return (v.lang||'').toLowerCase().indexOf('fr')===0;})||null;
+      this.enVoice=this.voices.find(function(v){return (v.lang||'').toLowerCase().replace('_','-').indexOf('en-us')===0;})||this.voices.find(function(v){return (v.lang||'').toLowerCase().indexOf('en')===0;})||null;
+    },
+    _pauseRecog:function(){ if(isListening&&recognition){ this.resumeAfterSpeak=true; try{recognition.stop();}catch(e){} } },
+    _resumeRecog:function(){ if(this.resumeAfterSpeak){ this.resumeAfterSpeak=false; if(isListening&&recognition){ try{recognition.start();}catch(e){} } } },
+    _playBankEntry:function(entry){
+      var self=this;
+      if(!entry||!entry.blob) return Promise.resolve(false);
+      this.stopBankAudioOnly();
+      this._pauseRecog(); this.speaking=true; updateListenButtons();
+      return new Promise(function(resolve){
+        var url;
+        try{ url=URL.createObjectURL(entry.blob); }catch(e){ self.speaking=false; self._resumeRecog(); updateListenButtons(); resolve(false); return; }
+        self.currentBankUrl=url;
+        var audio=new Audio(url);
+        self.currentBankAudio=audio;
+        routeBankAudio(audio); /* réhausseur de volume de la banque (repli silencieux si Web Audio échoue) */
+        var done=false;
+        function finish(ok){
+          if(done) return; done=true;
+          if(self.currentBankAudio===audio) self.currentBankAudio=null;
+          if(self.currentBankUrl===url){ try{URL.revokeObjectURL(url);}catch(e){} self.currentBankUrl=null; }
+          self.speaking=false; self._resumeRecog(); updateListenButtons();
+          resolve(ok);
+        }
+        audio.onended=function(){ finish(true); };
+        audio.onerror=function(){ finish(false); };
+        var p=audio.play();
+        if(p&&p.catch) p.catch(function(){ finish(false); });
+      });
+    },
+    stopBankAudioOnly:function(){
+      if(this.currentBankAudio){ try{this.currentBankAudio.pause();}catch(e){} this.currentBankAudio=null; }
+      if(this.currentBankUrl){ try{URL.revokeObjectURL(this.currentBankUrl);}catch(e){} this.currentBankUrl=null; }
+    },
+    _speakNative:function(text,lang){
+      var voice=lang==='mg'?this.mgVoice:(lang==='en'?this.enVoice:this.frVoice); if(!voice) return false;
+      var self=this; this._pauseRecog(); this.speaking=true; updateListenButtons();
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text); u.voice=voice; u.lang=voice.lang; u.rate=0.95;
+      u.onend=u.onerror=function(){ self.speaking=false; self._resumeRecog(); updateListenButtons(); };
+      window.speechSynthesis.speak(u); return true;
+    },
+    speak:function(text,lang){
+      var self=this; lang=lang||'mg';
+      if(lang==='mg'){
+        var direct=findBankEntry(text);
+        if(direct) return this._playBankEntry(direct);
+        if(!bankLoaded){
+          return ensureBankLoaded().then(function(){
+            var late=findBankEntry(text);
+            if(late) return self._playBankEntry(late);
+            return self._speakAfterBankMiss(text,lang);
+          });
+        }
+      }
+      return Promise.resolve(this._speakAfterBankMiss(text,lang));
+    },
+    _speakAfterBankMiss:function(text,lang){
+      if(lang==='mg'){
+        if(this.mgVoice) return this._speakNative(text,'mg');
+        /* Aucun téléchargement, jamais une voix d'une autre langue : message discret */
+        showVoiceInfo('Phrase non enregistrée dans la banque — enregistrez-la dans la banque vocale (petit bouton rond en bas à gauche) pour l\u2019entendre avec votre voix. Aucune voix malagasy native n\u2019est disponible sur cet appareil.');
+        return false;
+      }
+      /* Anglais et français : voix native gratuite de l'appareil uniquement, jamais la voix d'une autre langue */
+      var ok=this._speakNative(text,lang);
+      if(!ok) showVoiceInfo('Aucune voix native '+(lang==='en'?'anglaise':'française')+' n\u2019est disponible sur cet appareil pour lire cette traduction — G-Translate ne lit jamais un texte avec la voix d\u2019une autre langue.');
+      return ok;
+    },
+    stop:function(){
+      this.speaking=false;
+      this.stopBankAudioOnly();
+      if('speechSynthesis' in window) window.speechSynthesis.cancel();
+      this._resumeRecog(); updateListenButtons();
+    }
+  };
+  function updateListenButtons(){
+    var playing=ttsProvider.speaking;
+    var cur=document.getElementById('btnListenCurrent');
+    if(cur) cur.textContent=playing?'⏹ Arrêter':'🔊 Écouter';
+    var big=document.getElementById('bigListen');
+    if(big) big.textContent=playing?'⏹ Arrêter':'🔊 Écouter';
+  }
+  function showVoiceInfo(msg){
+    var el=document.getElementById('voiceInfo');
+    if(!el) return;
+    if(msg){ el.textContent=msg; el.classList.add('show'); }
+    else el.classList.remove('show');
+  }
+
+  /* ================= DOM traducteur ================= */
+  function $(id){ return document.getElementById(id); }
+  var els={statusDot:$('statusDot'),statusText:$('statusText'),sourceSel:$('sourceLang'),targetSel:$('targetLang'),sourceCode:$('sourceCode'),targetCode:$('targetCode'),micBtn:$('micBtn'),micWrap:$('micWrap'),micState:$('micState'),speakCard:$('speakCard'),liveFinal:$('liveFinal'),liveInterim:$('liveInterim'),liveTrans:$('liveTrans'),transDots:$('transDots'),liveSourceLabel:$('liveSourceLabel'),liveTargetLabel:$('liveTargetLabel'),speakHint:$('speakHint'),errorBanner:$('errorBanner'),errorText:$('errorText'),textInput:$('textInput'),charCount:$('charCount'),convList:$('convList'),emptyState:$('emptyState'),convCount:$('convCount'),toast:$('toast'),toggleTts:$('toggleTts'),bigOverlay:$('bigOverlay'),bigSrc:$('bigSrc'),bigTr:$('bigTr')};
+  function langName(c){ return c==='fr'?'Français':(c==='en'?'English':'Malagasy'); }
+  function langNameFr(c){ return c==='fr'?'français':(c==='en'?'anglais':'malagasy'); }
+  function recogLang(c){ return c==='fr'?'fr-FR':(c==='en'?'en-US':'mg-MG'); }
+  /* Sens de traduction autorisés — uniquement FR→MG, FR→EN et EN→FR */
+  var PAIRS=[['fr','mg'],['fr','en'],['en','fr']];
+  function pairAllowed(s,t){ for(var i=0;i<PAIRS.length;i++){ if(PAIRS[i][0]===s&&PAIRS[i][1]===t) return true; } return false; }
+  function showToast(msg){ els.toast.textContent=msg; els.toast.classList.add('show'); setTimeout(function(){ els.toast.classList.remove('show'); },2400); }
+  function showError(msg){ els.errorText.textContent=msg; els.errorBanner.classList.add('show'); }
+  function hideError(){ els.errorBanner.classList.remove('show'); }
+  $('errorClose').addEventListener('click',hideError);
+  function setStatus(mode,text){ els.statusText.textContent=text; els.statusDot.className='dot'+(mode==='listening'?' listening':mode==='translating'?' translating':''); }
+  function updateLangUI(){
+    if(!pairAllowed(sourceLang,targetLang)){ sourceLang='fr'; targetLang='mg'; }
+    els.sourceSel.value=sourceLang;
+    /* La cible ne propose que les sens autorisés pour la source choisie */
+    var targets = sourceLang==='fr' ? ['mg','en'] : ['fr'];
+    var cur=els.targetSel.value;
+    if(cur!==targetLang || els.targetSel.options.length!==targets.length){
+      els.targetSel.innerHTML='';
+      targets.forEach(function(t){
+        var o=document.createElement('option'); o.value=t; o.textContent=langName(t); els.targetSel.appendChild(o);
+      });
+    }
+    els.targetSel.value=targetLang;
+    els.sourceCode.textContent=(sourceLang.toUpperCase()+' • '+recogLang(sourceLang));
+    els.targetCode.textContent=(targetLang.toUpperCase()+' • '+(targetLang==='en'?'en-US':targetLang));
+    els.liveSourceLabel.textContent='Vous dites • '+langName(sourceLang);
+    els.liveTargetLabel.textContent='Traduction • '+langName(targetLang);
+    if(els.speakHint) els.speakHint.textContent='Appuyez sur le micro et parlez en '+langNameFr(sourceLang)+'. Votre texte apparaît en direct, la traduction en '+langNameFr(targetLang)+' suit presque en même temps.';
+    els.textInput.placeholder=sourceLang==='fr'?'Ex. Bonjour, comment allez-vous ?':'Ex. Hello, how are you?';
+  }
+
+  /* ================= Historique ================= */
+  function loadHistory(){
+    try{ var raw=localStorage.getItem(HISTORY_KEY); if(raw) history=JSON.parse(raw)||[]; }catch(e){ history=[]; }
+    renderHistory();
+  }
+  function saveHistory(){ try{ localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,50))); }catch(e){} }
+  function addToHistory(source,translation){
+    if(!source.trim()||!translation.trim()) return;
+    if(history[0]&&history[0].source===source&&history[0].translation===translation) return;
+    history.unshift({id:Date.now(),source:source,translation:translation,sourceLang:sourceLang,targetLang:targetLang,ts:Date.now()});
+    history=history.slice(0,50); saveHistory(); renderHistory();
+  }
+  function renderHistory(){
+    els.convList.innerHTML='';
+    els.emptyState.style.display=history.length?'none':'block';
+    els.convCount.textContent=history.length?(history.length+' phrase'+(history.length>1?'s':'')+' • 50 max. conservées sur cet appareil'):'Aucune phrase pour le moment • 50 max. conservées sur cet appareil';
+    history.forEach(function(item){
+      var div=document.createElement('article'); div.className='bubble';
+      var time=new Date(item.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      div.innerHTML='<div class="src"></div><div class="tr"></div><div class="meta"><time>'+time+' • '+langName(item.sourceLang)+' → '+langName(item.targetLang)+'</time><div class="bubble-actions"><button class="icon-btn" data-act="listen" aria-label="Écouter">🔊</button><button class="icon-btn" data-act="copy" aria-label="Copier">📋</button><button class="icon-btn" data-act="share" aria-label="Partager">↗</button><button class="icon-btn" data-act="big" aria-label="Grand texte">⛶</button></div></div>';
+      div.querySelector('.src').textContent=item.source;
+      div.querySelector('.tr').textContent=item.translation;
+      div.querySelector('[data-act="copy"]').addEventListener('click',function(){ copyText(item.translation); });
+      div.querySelector('[data-act="share"]').addEventListener('click',function(){ shareText(item.translation); });
+      div.querySelector('[data-act="big"]').addEventListener('click',function(){ openBig(item.source,item.translation,item.targetLang); });
+      var lb=div.querySelector('[data-act="listen"]');
+      lb.addEventListener('click',function(){
+        if(ttsProvider.speaking){ ttsProvider.stop(); lb.textContent='🔊'; return; }
+        Promise.resolve(ttsProvider.speak(item.translation,item.targetLang)).then(function(ok){ if(ok===false&&item.targetLang!=='mg') showToast('Voix '+langName(item.targetLang).toLowerCase()+' non disponible sur cet appareil'); }).catch(function(){});
+      });
+      els.convList.appendChild(div);
+    });
+  }
+  $('btnClear').addEventListener('click',function(){ history=[]; saveHistory(); renderHistory(); showToast('Conversation effacée'); });
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ showToast('Traduction copiée'); }).catch(function(){ fallbackCopy(t); }); }
+    else fallbackCopy(t);
+  }
+  function fallbackCopy(t){ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); showToast('Traduction copiée'); }catch(e){ showToast('Copie impossible'); } document.body.removeChild(ta); }
+  function shareText(translation){
+    if(navigator.share){ navigator.share({title:'G-Translate — Traduction',text:translation}).catch(function(){}); }
+    else copyText(translation);
+  }
+
+  /* ================= Traduction : banque d'abord (hors-ligne), sinon service en ligne ================= */
+  function setTranslating(on){ els.transDots.style.display=on?'inline-flex':'none'; if(on) setStatus('translating','Traduction…'); else if(!isListening) setStatus('ready','Prêt'); }
+  function translateText(text,src,tgt,isFinal){
+    text=(text||'').trim(); if(!text) return Promise.resolve('');
+    var key=src+'|'+tgt+'|'+text.toLowerCase();
+    if(cache.has(key)) return Promise.resolve(cache.get(key));
+    var stored=trCacheGet(src,tgt,text);
+    if(stored){ cache.set(key,stored); return Promise.resolve(stored); }
+    var mySeq=++seq;
+    if(abortCtrl) abortCtrl.abort();
+    abortCtrl=new AbortController();
+    setTranslating(true);
+    var netFailed=false;
+    var url='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+encodeURIComponent(src)+'&tl='+encodeURIComponent(tgt)+'&dt=t&q='+encodeURIComponent(text.slice(0,500));
+    return fetch(url,{signal:abortCtrl.signal}).then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+    .then(function(data){
+      var out=''; if(data&&data[0]){ data[0].forEach(function(seg){ if(seg[0]) out+=seg[0]; }); }
+      if(!out) throw new Error('empty');
+      if(mySeq!==seq&&!isFinal) return currentTranslation;
+      cache.set(key,out); trCachePut(src,tgt,text,out); return out;
+    }).catch(function(err){
+      if(err.name==='AbortError') return currentTranslation;
+      if(err instanceof TypeError) netFailed=true; /* échec réseau du fetch : hors ligne, pas un quota */
+      var url2='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,500))+'&langpair='+encodeURIComponent(src+'|'+tgt);
+      return fetch(url2).then(function(r){ return r.json(); }).then(function(d){
+        var out2=(d&&d.responseData&&d.responseData.translatedText)||'';
+        if(!out2||/MYMEMORY WARNING|INVALID|QUERY LENGTH LIMIT/i.test(out2)) throw new Error('quota');
+        cache.set(key,out2); trCachePut(src,tgt,text,out2); return out2;
+      }).catch(function(err2){
+        if(err2 instanceof TypeError) netFailed=true;
+        var offline=(netFailed||navigator.onLine===false);
+        var e=new Error(offline?'offline':'quota');
+        e.offline=offline;
+        throw e;
+      });
+    }).finally(function(){ setTranslating(false); });
+  }
+  function applyTranslation(snapshot,tr,isFinal){
+    currentTranslation=tr; currentSource=snapshot;
+    els.liveTrans.innerHTML=''; els.liveTrans.textContent=tr; els.liveTrans.appendChild(els.transDots);
+    if(isFinal){
+      addToHistory(snapshot,tr);
+      if(els.toggleTts.checked){ ttsProvider.speak(tr,targetLang); }
+    }
+  }
+  /* ================= Hors ligne : note discrète + traduction en attente ================= */
+  var pendingTranslation=null;
+  function queuePendingTranslation(text){ pendingTranslation={text:text,src:sourceLang,tgt:targetLang}; }
+  function retryPendingTranslation(){
+    if(!pendingTranslation) return;
+    var p=pendingTranslation; pendingTranslation=null;
+    if(p.src===sourceLang&&p.tgt===targetLang) scheduleTranslate(p.text,true);
+  }
+  function showOfflineNote(msg){
+    var el=document.getElementById('offlineNote'); if(!el) return;
+    if(msg) el.textContent=msg;
+    el.hidden=false;
+  }
+  function hideOfflineNote(){ var el=document.getElementById('offlineNote'); if(el) el.hidden=true; }
+  function scheduleTranslate(text,isFinal){
+    var clean=(text||'').trim(); if(clean.length<1) return;
+    /* 1) Toujours chercher d'abord en local : banque exacte, cache de l'appareil, correspondance approchée, mot à mot */
+    var local=localTranslate(clean,sourceLang,targetLang,isFinal);
+    if(local){
+      if(debounceTimer) clearTimeout(debounceTimer);
+      seq++; /* invalider toute réponse réseau en attente */
+      applyTranslation(clean,local,isFinal);
+      return;
+    }
+    if(clean.length<2) return;
+    /* 2) Hors ligne et rien en local : pas d'appel réseau, on garde le texte source et la traduction affichée,
+       on affiche juste « Mot inconnu dans la banque vocale » et on réessaiera dès le retour de la connexion */
+    if(navigator.onLine===false){
+      if(isFinal){ queuePendingTranslation(clean); showOfflineNote('Mot inconnu dans la banque vocale'); }
+      return;
+    }
+    if(debounceTimer) clearTimeout(debounceTimer);
+    var delay=isFinal?60:400;
+    debounceTimer=setTimeout(function(){
+      var snapshot=clean;
+      translateText(snapshot,sourceLang,targetLang,isFinal).then(function(tr){
+        if(!tr) return;
+        hideOfflineNote();
+        applyTranslation(snapshot,tr,isFinal);
+      }).catch(function(err){
+        if(err&&err.offline){
+          /* Échec réseau : ce n'est pas un quota — même traitement discret que hors ligne */
+          if(isFinal){ queuePendingTranslation(snapshot); showOfflineNote('Mot inconnu dans la banque vocale'); }
+        } else {
+          showError('Traduction momentanément indisponible (quota ou service). Réessayez dans quelques secondes.');
+        }
+      });
+    },delay);
+  }
+
+  /* ================= Reconnaissance vocale (traducteur) ================= */
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var srUnsupported=false;
+  function setupRecognition(){
+    if(!SR){ srUnsupported=true; showError('Reconnaissance vocale non prise en charge par ce navigateur. Utilisez Chrome, Edge ou Safari récent — ou tapez votre texte ci-dessous.'); els.micBtn.disabled=true; els.micState.textContent='Micro non compatible — utilisez la saisie texte'; return; }
+    recognition=new SR(); recognition.continuous=true; recognition.interimResults=true; recognition.lang=recogLang(sourceLang);
+    recognition.onresult=function(ev){
+      var interim='',finalChunk='';
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        var r=ev.results[i];
+        if(r.isFinal) finalChunk+=r[0].transcript; else interim+=r[0].transcript;
+      }
+      if(finalChunk){
+        finalTranscript=(finalTranscript+' '+finalChunk).trim();
+        els.liveFinal.textContent=finalTranscript;
+        els.liveInterim.textContent='';
+        var toTranslate=finalTranscript;
+        scheduleTranslate(toTranslate,true);
+        finalTranscript='';
+        els.liveFinal.textContent=currentSource||els.liveFinal.textContent;
+      } else if(interim){
+        els.liveInterim.textContent=interim;
+        var combined=((finalTranscript?finalTranscript+' ':'')+interim).trim();
+        scheduleTranslate(combined,false);
+      }
+    };
+    recognition.onerror=function(ev){
+      if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ setMicState('denied'); stopListening(); }
+      else if(ev.error==='no-speech'){ els.micState.textContent='Aucune voix entendue — réessayez en parlant un peu plus fort'; }
+      else if(ev.error==='network'){ showError('La reconnaissance vocale a besoin d\u2019internet. Vérifiez votre connexion.'); }
+      else if(ev.error==='language-not-supported'){ showError('Langue de reconnaissance non prise en charge sur cet appareil pour le '+langNameFr(sourceLang)+'. Essayez une autre langue ou tapez votre texte.'); stopListening(); }
+    };
+    recognition.onend=function(){ if(isListening){ try{ recognition.start(); }catch(e){} } };
+  }
+  function micRefusalFeedback(){
+    if(micState==='denied'){ els.micState.textContent='Micro refusé — suivez les étapes ci-dessus, puis Réessayer'; }
+    else if(micState==='insecure'){ els.micState.textContent='Micro bloqué — page non sécurisée'; }
+    else if(micState==='unsupported'){ els.micState.textContent='Micro indisponible dans ce navigateur'; }
+    else if(micState==='nodevice'){ els.micState.textContent='Aucun micro trouvé — vérifiez votre micro, puis Réessayer'; }
+    else if(micState==='busy'){ els.micState.textContent='Micro déjà utilisé — fermez l\u2019autre appli, puis Réessayer'; }
+    /* Le panneau d\u2019aide détaillé (étapes selon le navigateur) est affiché par setMicState — pas de long message ailleurs, pour garder l\u2019écran minimal. */
+  }
+  function startListening(){
+    hideError();
+    if(!micGranted){ requestMic().then(function(ok){ if(ok) startListening(); else micRefusalFeedback(); }); return; }
+    if(!SR){ showError('Reconnaissance vocale non prise en charge. Tapez votre texte ci-dessous.'); return; }
+    if(!recognition) setupRecognition();
+    if(!recognition) return;
+    recognition.lang=recogLang(sourceLang);
+    finalTranscript=''; els.liveFinal.textContent=''; els.liveInterim.textContent='Parlez maintenant…';
+    try{ recognition.start(); isListening=true; }catch(e){ isListening=true; }
+    els.micBtn.classList.add('listening'); els.micBtn.setAttribute('aria-pressed','true'); els.speakCard.classList.add('is-listening'); els.micWrap.classList.add('is-listening');
+    els.micState.textContent='Écoute en cours… touchez à nouveau pour arrêter'; els.micState.classList.add('listening'); setStatus('listening','Écoute…');
+  }
+  function stopListening(){
+    isListening=false;
+    if(recognition){ try{ recognition.stop(); }catch(e){} }
+    els.micBtn.classList.remove('listening'); els.micBtn.setAttribute('aria-pressed','false'); els.speakCard.classList.remove('is-listening'); els.micWrap.classList.remove('is-listening');
+    els.micState.textContent=micGranted?'Micro prêt — touchez pour parler':'Touchez le micro pour autoriser et parler'; els.micState.classList.remove('listening'); setStatus('ready','Prêt');
+  }
+  els.micBtn.addEventListener('click',function(){ isListening?stopListening():startListening(); });
+  function doSwap(){
+    /* Le bouton d'inversion ne propose que les trois sens autorisés : FR→MG, FR→EN, EN→FR */
+    var idx=0;
+    for(var i=0;i<PAIRS.length;i++){ if(PAIRS[i][0]===sourceLang&&PAIRS[i][1]===targetLang){ idx=i; break; } }
+    var next=PAIRS[(idx+1)%PAIRS.length];
+    sourceLang=next[0]; targetLang=next[1];
+    finalTranscript=''; currentTranslation=''; currentSource='';
+    els.liveFinal.textContent=''; els.liveInterim.textContent='En attente de votre voix…'; els.liveTrans.innerHTML='—'; els.liveTrans.appendChild(els.transDots);
+    if(recognition){ try{ recognition.stop(); }catch(e){} recognition=null; setupRecognition(); }
+    updateLangUI(); showToast(langName(sourceLang)+' → '+langName(targetLang));
+  }
+  $('swapBtn').addEventListener('click',doSwap);
+  els.sourceSel.addEventListener('change',function(){
+    var v=this.value;
+    if(!pairAllowed(v,targetLang)) targetLang=(v==='fr')?'mg':'fr';
+    sourceLang=v; updateLangUI();
+  });
+  els.targetSel.addEventListener('change',function(){
+    var v=this.value;
+    if(!pairAllowed(sourceLang,v)){
+      if(v==='mg'||v==='en') sourceLang='fr';
+      else if(v==='fr') sourceLang='en';
+    }
+    targetLang=v; updateLangUI();
+  });
+  $('btnCopyCurrent').addEventListener('click',function(){ if(currentTranslation) copyText(currentTranslation); else showToast('Aucune traduction à copier pour le moment'); });
+  $('btnShareCurrent').addEventListener('click',function(){ if(currentTranslation) shareText(currentTranslation); else showToast('Aucune traduction à partager'); });
+  $('btnListenCurrent').addEventListener('click',function(){
+    if(ttsProvider.speaking){ ttsProvider.stop(); return; }
+    if(!currentTranslation){ showToast('Parlez ou tapez une phrase d\u2019abord'); return; }
+    showVoiceInfo('');
+    Promise.resolve(ttsProvider.speak(currentTranslation,targetLang)).catch(function(){});
+  });
+  $('btnBigCurrent').addEventListener('click',function(){ if(currentTranslation) openBig(currentSource,currentTranslation,targetLang); else showToast('Aucune traduction à afficher en grand'); });
+  els.textInput.addEventListener('input',function(){ els.charCount.textContent=this.value.length; });
+  els.textInput.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); $('btnTranslateText').click(); } });
+  $('btnTranslateText').addEventListener('click',function(){
+    var t=els.textInput.value.trim(); if(!t){ showToast('Écrivez une phrase en '+langName(sourceLang).toLowerCase()); return; }
+    hideError(); showVoiceInfo(''); els.liveFinal.textContent=t; els.liveInterim.textContent=''; scheduleTranslate(t,true);
+  });
+  document.querySelectorAll('[data-example]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      if(sourceLang!=='fr'){ sourceLang='fr'; targetLang='mg'; updateLangUI(); }
+      var t=btn.getAttribute('data-example'); els.textInput.value=t; els.charCount.textContent=t.length;
+      els.liveFinal.textContent=t; els.liveInterim.textContent=''; scheduleTranslate(t,true);
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+  var bigLang='mg';
+  function openBig(src,tr,lang){ bigLang=lang||targetLang; els.bigSrc.textContent=src||''; els.bigTr.textContent=tr||''; els.bigOverlay.classList.add('open'); document.body.style.overflow='hidden'; }
+  function closeBig(){ els.bigOverlay.classList.remove('open'); document.body.style.overflow=''; }
+  $('bigClose').addEventListener('click',closeBig);
+  $('bigCopy').addEventListener('click',function(){ copyText(els.bigTr.textContent); });
+  $('bigListen').addEventListener('click',function(){
+    if(ttsProvider.speaking){ ttsProvider.stop(); return; }
+    Promise.resolve(ttsProvider.speak(els.bigTr.textContent,bigLang)).then(function(ok){ if(ok===false&&bigLang!=='mg') showToast('Voix non disponible sur cet appareil'); });
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeBig(); });
+  window.addEventListener('online',function(){ hideError(); hideOfflineNote(); showToast('Connexion rétablie'); retryPendingTranslation(); });
+  window.addEventListener('offline',function(){ hideError(); showOfflineNote('Hors ligne — traduction depuis la banque/cache si disponible'); });
+
+  /* ================= Vues / onglets ================= */
+  var currentView='translator';
+  function showView(name){
+    currentView=name;
+    var isBank=(name==='bank');
+    $('viewTranslator').hidden=isBank;
+    $('viewBank').hidden=!isBank;
+    $('shell').classList.toggle('wide',isBank);
+    var fab=$('bankFab');
+    if(fab){
+      fab.setAttribute('aria-label',isBank?'Retour au traducteur':'Banque vocale');
+      fab.setAttribute('title',isBank?'Retour au traducteur':'Banque vocale');
+      var ib=$('fabIconBank'), ik=$('fabIconBack');
+      if(ib) ib.hidden=isBank;
+      if(ik) ik.hidden=!isBank;
+    }
+    if(isBank){ initMic(); ensureBankLoaded(); }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  $('bankFab').addEventListener('click',function(){ showView(currentView==='bank'?'translator':'bank'); });
+  $('bankBackBtn').addEventListener('click',function(){ showView('translator'); });
+
+  /* ================= Banque : résumé + progression ================= */
+  function bankCount(){ var n=0; Object.keys(recordings).forEach(function(id){ if(phraseById(id)) n++; }); return n; }
+  function bankTotalCount(){ return Object.keys(recordings).length; }
+  function customRecordedCount(){ var n=0; Object.keys(recordings).forEach(function(id){ if(customById(id)) n++; }); return n; }
+  function updateBankSummary(){
+    var n=bankCount();
+    var st=$('bankStatus');
+    if(st){ st.textContent='Banque : '+n+' / 200 phrases enregistrées'; st.className='voice-status'+(n>0?' ready':''); }
+    var del=$('btnDeleteBank'); if(del) del.style.display=(bankTotalCount()>0||customPhrases.length>0)?'':'none';
+    var zip=$('zipBtn'); if(zip) zip.disabled=(bankTotalCount()===0);
+  }
+  function updateBankProgress(){
+    var n=bankCount();
+    $('doneCount').textContent=n;
+    $('progressFill').style.width=(n/PHRASES.length*100)+'%';
+    $('progressBar').setAttribute('aria-valuenow',String(n));
+    if(n===0) $('progressHint').textContent='Il vous en reste 200 — commencez par les salutations.';
+    else if(n<200) $('progressHint').textContent='Plus que '+(200-n)+' — vous pouvez exporter un pack partiel à tout moment.';
+    else $('progressHint').textContent='Banque complète 🎉 Elle est lue avec votre voix dans le traducteur, hors-ligne.';
+    document.querySelectorAll('#viewBank .phrase-card').forEach(function(card){
+      var id=card.id.replace('card-','');
+      var done=!!recordings[id];
+      card.classList.toggle('done',done);
+      var badge=card.querySelector('.badge'); if(badge) badge.textContent=done?'✓ Enregistré':'À faire';
+    });
+    var ccCustom=$('customCount');
+    if(ccCustom) ccCustom.textContent=customPhrases.length?('— '+customRecordedCount()+' / '+customPhrases.length+' enregistrées'):'';
+    var ce=$('customEmpty');
+    if(ce) ce.hidden=customPhrases.length>0;
+    document.querySelectorAll('#bankList .cat-head').forEach(function(h){
+      var c=h.getAttribute('data-cat-head'); var cc=h.querySelector('.cat-count');
+      var doneInCat=0;
+      PHRASES.forEach(function(p,idx){ if(String(p[2])===c&&recordings[padId(idx+1)]) doneInCat++; });
+      if(cc) cc.textContent='— '+doneInCat+' / 25 enregistrées';
+    });
+    updateBankSummary();
+  }
+
+  /* ================= Banque : rendu de la liste ================= */
+  var bankListEl=$('bankList'), bankEmptyEl=$('bankEmpty'), customListEl=$('customList'), customSectionEl=$('customSection');
+  var bankSearchEl=$('bankSearch'), bankCatSel=$('bankCatSelect'), bankStatusSel=$('bankStatusSelect');
+  (function fillCategories(){
+    var opt=document.createElement('option'); opt.value='all'; opt.textContent='Toutes les catégories'; bankCatSel.appendChild(opt);
+    CATEGORIES.forEach(function(c,i){ var o=document.createElement('option'); o.value=String(i); o.textContent=c+' (25)'; bankCatSel.appendChild(o); });
+    var oc=document.createElement('option'); oc.value='custom'; oc.textContent='Mes phrases'; bankCatSel.appendChild(oc);
+  })();
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function cardHTML(p,idx){
+    var id=padId(idx+1); var done=!!recordings[id];
+    return '<article class="phrase-card'+(done?' done':'')+'" id="card-'+id+'" data-fr="'+esc(p[0].toLowerCase())+'" data-mg="'+esc(p[1].toLowerCase())+'" data-en="" data-cat="'+p[2]+'">'
+      +'<div class="card-top"><span class="card-id">'+id+'</span><div class="card-texts"><p class="fr">'+esc(p[0])+'</p><p class="mg" lang="mg">'+esc(p[1])+'</p></div><span class="badge">'+(done?'✓ Enregistré':'À faire')+'</span></div>'
+      +'<div class="rec-zone"><div class="rec-actions"><button type="button" class="btn rec rec-btn"><span class="rec-dot" aria-hidden="true"></span><span class="rec-label">'+(done?'● Réenregistrer':'● Enregistrer')+'</span><span class="rec-timer">0:00</span></button><span class="rec-state"></span></div>'
+      +'<p class="rec-locked">Micro non autorisé — touchez le bouton micro en haut à droite.</p>'
+      
+      +'<div class="mic-error" role="alert"></div>'
+      +'<div class="player"><audio controls preload="metadata"></audio><div class="player-actions"><button type="button" class="btn small dl-one">⬇ Télécharger cet audio</button><button type="button" class="btn small danger del-one">Supprimer la prise</button></div></div>'
+      +'</div></article>';
+  }
+  function cardHTMLCustom(c){
+    var done=!!recordings[c.id];
+    return '<article class="phrase-card'+(done?' done':'')+'" id="card-'+c.id+'" data-fr="'+esc(c.fr.toLowerCase())+'" data-mg="'+esc(c.mg.toLowerCase())+'" data-en="'+esc((c.en||'').toLowerCase())+'" data-cat="custom">'
+      +'<div class="card-top"><span class="card-id">★</span><div class="card-texts"><p class="fr">'+esc(c.fr)+'</p><p class="mg" lang="mg">'+esc(c.mg)+'</p>'+(c.en?'<p class="fr" lang="en">'+esc(c.en)+'</p>':'')+'</div><span class="badge">'+(done?'✓ Enregistré':'À faire')+'</span></div>'
+      +'<div class="rec-zone"><div class="rec-actions"><button type="button" class="btn rec rec-btn"><span class="rec-dot" aria-hidden="true"></span><span class="rec-label">'+(done?'● Réenregistrer':'● Enregistrer')+'</span><span class="rec-timer">0:00</span></button><span class="rec-state"></span></div>'
+      +'<p class="rec-locked">Micro non autorisé — touchez le bouton micro en haut à droite.</p>'
+      
+      +'<div class="mic-error" role="alert"></div>'
+      +'<div class="player"><audio controls preload="metadata"></audio><div class="player-actions"><button type="button" class="btn small dl-one">⬇ Télécharger cet audio</button><button type="button" class="btn small danger del-one">Supprimer la prise</button></div></div>'
+      +'</div>'
+      +'<div class="entry-actions"><button type="button" class="btn small edit-one">✎ Modifier la phrase</button><button type="button" class="btn small danger del-entry">Supprimer la phrase</button></div>'
+      +'</article>';
+  }
+  function renderBank(){
+    var customHtml='';
+    customPhrases.forEach(function(c){ customHtml+=cardHTMLCustom(c); });
+    if(customListEl) customListEl.innerHTML=customHtml;
+    var html=''; var lastCat=-1;
+    PHRASES.forEach(function(p,idx){
+      if(p[2]!==lastCat){ lastCat=p[2]; html+='<h2 class="cat-head" data-cat-head="'+p[2]+'">'+esc(CATEGORIES[p[2]])+'<span class="cat-count"></span></h2>'; }
+      html+=cardHTML(p,idx);
+    });
+    bankListEl.innerHTML=html;
+    customPhrases.forEach(function(c){ wireCard(c.id); });
+    PHRASES.forEach(function(p,idx){ wireCard(padId(idx+1)); });
+    applyBankFilters(); updateBankProgress(); updateRecButtons();
+  }
+  function wireCard(id){
+    var card=document.getElementById('card-'+id); if(!card) return;
+    var recBtn=card.querySelector('.rec-btn');
+    recBtn.disabled=!micGranted;
+    recBtn.addEventListener('click',function(){
+      if(activeRec&&activeRec.id===id) stopRecording();
+      else if(!activeRec) startRecording(id,card);
+    });
+    card.querySelector('.dl-one').addEventListener('click',function(){ downloadOne(id); });
+    card.querySelector('.del-one').addEventListener('click',function(){ deleteRecording(id,card); });
+    var rec=recordings[id];
+    if(rec){
+      var player=card.querySelector('.player');
+      player.classList.add('show');
+      player.querySelector('audio').src=rec.url;
+      routeBankAudio(player.querySelector('audio'));
+      var st=card.querySelector('.rec-state'); if(st&&!st.textContent) st.textContent='Prise sauvegardée sur cet appareil.';
+    }
+    var audioEl=card.querySelector('.player audio');
+    if(audioEl) audioEl.addEventListener('play',function(){ routeBankAudio(audioEl); });
+    var editBtn=card.querySelector('.edit-one');
+    if(editBtn) editBtn.addEventListener('click',function(){ startEditCustom(id); });
+    var delEntryBtn=card.querySelector('.del-entry');
+    if(delEntryBtn) delEntryBtn.addEventListener('click',function(){ deleteCustomEntry(id); });
+  }
+  function syncCardAfterChange(id){
+    var card=document.getElementById('card-'+id); if(!card) return;
+    var rec=recordings[id];
+    var player=card.querySelector('.player');
+    var label=card.querySelector('.rec-label');
+    if(rec){
+      player.classList.add('show');
+      player.querySelector('audio').src=rec.url;
+      routeBankAudio(player.querySelector('audio'));
+      if(label) label.textContent='● Réenregistrer';
+    } else {
+      player.classList.remove('show');
+      var a=player.querySelector('audio'); a.removeAttribute('src'); a.load&&a.load();
+      if(label) label.textContent='● Enregistrer';
+    }
+  }
+  function refreshBankUIAfterLoad(){
+    Object.keys(recordings).forEach(function(id){ syncCardAfterChange(id); });
+    updateBankProgress(); applyBankFilters();
+  }
+
+  /* ================= Banque : filtres ================= */
+  function applyBankFilters(){
+    if(!bankListEl) return;
+    var q=bankSearchEl.value.trim().toLowerCase();
+    var cat=bankCatSel.value, st=bankStatusSel.value;
+    var visible=0; var perCat={}; var visibleCustom=0;
+    var totalTodo=0, totalTodoCustom=0, visibleTodoCustom=0;
+    document.querySelectorAll('#viewBank .phrase-card').forEach(function(card){
+      var id=card.id.replace('card-','');
+      var done=!!recordings[id];
+      var c=card.getAttribute('data-cat');
+      if(!done){ totalTodo++; if(c==='custom') totalTodoCustom++; }
+      var show=true;
+      if(cat!=='all'&&c!==cat) show=false;
+      if(st==='done'&&!done) show=false;
+      if(st==='todo'&&done) show=false;
+      if(q&&card.getAttribute('data-fr').indexOf(q)===-1&&card.getAttribute('data-mg').indexOf(q)===-1&&(card.getAttribute('data-en')||'').indexOf(q)===-1&&id.indexOf(q)===-1) show=false;
+      card.style.display=show?'':'none';
+      if(show){ visible++; perCat[c]=(perCat[c]||0)+1; if(c==='custom'){ visibleCustom++; if(!done) visibleTodoCustom++; } }
+    });
+    bankListEl.querySelectorAll('.cat-head').forEach(function(h){
+      var c=h.getAttribute('data-cat-head');
+      h.style.display=(perCat[c]||0)?'':'none';
+    });
+    var filtering=(q!==''||cat!=='all'||st!=='all');
+    if(customSectionEl){
+      var head=$('customHead');
+      if(!filtering){
+        customSectionEl.style.display='';
+        if(head) head.style.display='';
+      } else {
+        var showCustomSection=(visibleCustom>0);
+        customSectionEl.style.display=showCustomSection?'':'none';
+        if(head) head.style.display=showCustomSection?'':'none';
+      }
+      var ce2=$('customEmpty');
+      if(ce2) ce2.hidden=filtering?true:(customPhrases.length>0);
+    }
+    /* Compteur « à enregistrer » : toutes les phrases sans vocal (prédéfinies + « Mes phrases »), visible d'un coup */
+    var fc=$('bankFilterCount');
+    if(fc){
+      if(st==='todo'){
+        if(totalTodo===0) fc.textContent='Toutes les phrases de la banque sont enregistrées ✓';
+        else if(q!==''||cat!=='all') fc.textContent=visible+' phrase'+(visible>1?'s':'')+' à enregistrer affichée'+(visible>1?'s':'')+(visibleTodoCustom?' — dont '+visibleTodoCustom+' de « Mes phrases »':'')+' • '+totalTodo+' à enregistrer au total';
+        else fc.textContent=totalTodo+' phrase'+(totalTodo>1?'s':'')+' à enregistrer'+(totalTodoCustom?' — dont '+totalTodoCustom+' de « Mes phrases »':'');
+      } else if(filtering){
+        fc.textContent=visible+' phrase'+(visible>1?'s':'')+' affichée'+(visible>1?'s':'')+(totalTodo?' • '+totalTodo+' encore à enregistrer':'');
+      } else {
+        fc.textContent=totalTodo?('Reste à enregistrer : '+totalTodo+' phrase'+(totalTodo>1?'s':'')+(totalTodoCustom?' — dont '+totalTodoCustom+' de « Mes phrases »':'')):'Toutes les phrases de la banque sont enregistrées ✓';
+      }
+    }
+    if(visible===0&&st==='todo'&&q===''&&cat==='all'&&totalTodo===0){
+      bankEmptyEl.innerHTML='Toutes les phrases de la banque sont déjà enregistrées.<br />Il ne reste rien à enregistrer.';
+    } else {
+      bankEmptyEl.innerHTML='Aucune phrase ne correspond à votre recherche.<br />Essayez un autre mot, ou réinitialisez les filtres.';
+    }
+    bankEmptyEl.classList.toggle('show',visible===0&&filtering);
+  }
+  bankSearchEl.addEventListener('input',applyBankFilters);
+  bankCatSel.addEventListener('change',applyBankFilters);
+  bankStatusSel.addEventListener('change',applyBankFilters);
+
+  /* ================= Banque : enregistrement (MediaRecorder) ================= */
+  var activeRec=null;
+  function pickMime(){
+    if(!window.MediaRecorder) return '';
+    var candidates=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg'];
+    for(var i=0;i<candidates.length;i++){ try{ if(MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; }catch(e){} }
+    return '';
+  }
+  function fmtTime(ms){ var s=Math.floor(ms/1000); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+  function startRecording(id,card){
+    var errBox=card.querySelector('.mic-error');
+    errBox.classList.remove('show');
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+      errBox.textContent='Ce navigateur ne permet pas l\u2019enregistrement audio. Essayez Chrome ou Edge (en https), ou Safari récent.';
+      errBox.classList.add('show'); return;
+    }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      setMicState('granted'); /* état d'autorisation partagé : dictée et banque restent synchronisées */
+      var mime=pickMime();
+      var recorder;
+      try{ recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream); }
+      catch(e){ recorder=new MediaRecorder(stream); }
+      var chunks=[];
+      recorder.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
+      recorder.onstop=function(){
+        stream.getTracks().forEach(function(t){ t.stop(); });
+        var usedMime=recorder.mimeType||mime||'audio/webm';
+        finishRecording(id,card,new Blob(chunks,{type:usedMime}),usedMime);
+      };
+      activeRec={id:id,recorder:recorder,stream:stream,card:card,startedAt:Date.now(),timerInt:null};
+      card.classList.add('recording');
+      card.querySelector('.rec-label').textContent='■ Arrêter';
+      card.querySelector('.rec-state').textContent='Enregistrement en cours… lisez la phrase malagasy.';
+      var timerEl=card.querySelector('.rec-timer'); timerEl.textContent='0:00';
+      activeRec.timerInt=setInterval(function(){ timerEl.textContent=fmtTime(Date.now()-activeRec.startedAt); },250);
+      recorder.start(250);
+    }).catch(function(err){
+      var nm=(err&&err.name)||'';
+      if(nm==='NotAllowedError'||nm==='SecurityError') setMicState('denied');
+      else if(nm==='NotFoundError'||nm==='DevicesNotFoundError'||nm==='OverconstrainedError') setMicState('nodevice');
+      else if(nm==='NotReadableError'||nm==='TrackStartError'||nm==='AbortError') setMicState('busy');
+      else if(!window.isSecureContext||location.protocol==='file:') setMicState('insecure');
+      errBox.textContent=(micState==='denied'?'Micro refusé — suivez les étapes du panneau ci-dessus, puis touchez Réessayer.':micState==='nodevice'?'Aucun micro trouvé — vérifiez qu\u2019un micro est branché/activé, puis Réessayer (panneau ci-dessus).':micState==='busy'?'Micro déjà utilisé par une autre application — fermez-la, puis Réessayer (panneau ci-dessus).':'Micro indisponible — voir le panneau ci-dessus, puis Réessayer.');
+      errBox.classList.add('show');
+    });
+  }
+  function stopRecording(){
+    if(activeRec&&activeRec.recorder&&activeRec.recorder.state!=='inactive') activeRec.recorder.stop();
+  }
+  function finishRecording(id,card,blob,mime){
+    if(activeRec){ clearInterval(activeRec.timerInt); activeRec=null; }
+    card.classList.remove('recording');
+    card.querySelector('.rec-label').textContent='● Réenregistrer';
+    var ph=anyEntryById(id);
+    var ext=extForMime(mime);
+    var old=recordings[id]; if(old&&old.url){ try{URL.revokeObjectURL(old.url);}catch(e){} }
+    recordings[id]={blob:blob,url:URL.createObjectURL(blob),ext:ext,mime:mime};
+    rebuildBankMap();
+    var player=card.querySelector('.player');
+    player.classList.add('show');
+    player.querySelector('audio').src=recordings[id].url;
+    routeBankAudio(player.querySelector('audio'));
+    var stateEl=card.querySelector('.rec-state');
+    stateEl.textContent='Sauvegarde sur l\u2019appareil…';
+    bankPutOne({id:id,fr:ph?ph.fr:'',mg:ph?ph.mg:'',categorie:ph?(ph.custom?'Mes phrases':CATEGORIES[ph.cat]):'',fichier:'audio/'+id+'.'+ext,blob:blob,mime:mime,ext:ext}).then(function(){
+      stateEl.textContent='Prise sauvegardée sur cet appareil — écoutez-la pour vérifier.';
+    }).catch(function(){
+      stateEl.textContent='Prise gardée pour cette session, mais la sauvegarde locale a échoué — exportez le pack avant de fermer la page.';
+    });
+    bankLoaded=true;
+    updateBankProgress();
+    applyBankFilters();
+  }
+  function deleteRecording(id,card){
+    var rec=recordings[id]; if(!rec) return;
+    try{URL.revokeObjectURL(rec.url);}catch(e){}
+    delete recordings[id];
+    rebuildBankMap();
+    bankDeleteOne(id);
+    syncCardAfterChange(id);
+    var st=card.querySelector('.rec-state'); if(st) st.textContent='';
+    updateBankProgress();
+    applyBankFilters();
+  }
+
+  /* ================= Banque : phrases personnelles (ajout / modification / suppression) ================= */
+  var editingCustomId=null;
+  var customFrEl=$('customFr'), customMgEl=$('customMg'), customEnEl=$('customEn'), customAddBtn=$('customAddBtn'), customCancelBtn=$('customCancelBtn'), customStatus=$('customStatus');
+  function resetCustomForm(){
+    editingCustomId=null;
+    if(customFrEl) customFrEl.value='';
+    if(customMgEl) customMgEl.value='';
+    if(customEnEl) customEnEl.value='';
+    if(customAddBtn) customAddBtn.textContent='Ajouter à ma banque';
+    if(customCancelBtn) customCancelBtn.hidden=true;
+  }
+  function startEditCustom(id){
+    var c=customById(id); if(!c) return;
+    editingCustomId=id;
+    customFrEl.value=c.fr; customMgEl.value=c.mg; customEnEl.value=c.en||'';
+    customAddBtn.textContent='Enregistrer les modifications';
+    customCancelBtn.hidden=false;
+    if(customStatus) customStatus.textContent='Modification de votre phrase — touchez « Enregistrer les modifications » quand vous avez fini.';
+    customFrEl.scrollIntoView({behavior:'smooth',block:'center'});
+    customFrEl.focus();
+  }
+  function submitCustomForm(){
+    var fr=customFrEl.value.trim(), mg=customMgEl.value.trim(), en=customEnEl.value.trim();
+    if(!fr||!mg){ if(customStatus) customStatus.textContent='Écrivez au moins le français et le malagasy.'; return; }
+    if(editingCustomId){
+      var c=customById(editingCustomId);
+      if(!c){ resetCustomForm(); return; }
+      c.fr=fr; c.mg=mg; c.en=en;
+      customPutOne({id:c.id,fr:c.fr,mg:c.mg,en:c.en}).catch(function(){});
+      var rec=recordings[c.id];
+      if(rec) bankPutOne({id:c.id,fr:fr,mg:mg,categorie:'Mes phrases',fichier:'audio/'+c.id+'.'+rec.ext,blob:rec.blob,mime:rec.mime,ext:rec.ext}).catch(function(){});
+      rebuildTextMaps(); rebuildBankMap(); renderBank();
+      resetCustomForm();
+      if(customStatus) customStatus.textContent='Phrase modifiée et sauvegardée.';
+      showToast('Phrase personnelle modifiée');
+    } else {
+      var def={id:newCustomId(),fr:fr,mg:mg,en:en};
+      customPhrases.push(def);
+      customPutOne(def).catch(function(){});
+      rebuildTextMaps(); renderBank();
+      resetCustomForm();
+      if(customStatus) customStatus.textContent='Phrase ajoutée dans « Mes phrases » — enregistrez votre voix sur sa carte ci-dessous.';
+      showToast('Phrase ajoutée à votre banque');
+    }
+  }
+  if(customAddBtn) customAddBtn.addEventListener('click',submitCustomForm);
+  if(customCancelBtn) customCancelBtn.addEventListener('click',function(){ resetCustomForm(); if(customStatus) customStatus.textContent=''; });
+  [customFrEl,customMgEl,customEnEl].forEach(function(inp){ if(inp) inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); submitCustomForm(); } }); });
+  function deleteCustomEntry(id){
+    if(!customById(id)) return;
+    if(activeRec&&activeRec.id===id) stopRecording();
+    var rec=recordings[id];
+    if(rec){ try{URL.revokeObjectURL(rec.url);}catch(e){} delete recordings[id]; }
+    bankDeleteOne(id);
+    customPhrases=customPhrases.filter(function(x){ return x.id!==id; });
+    customDeleteOne(id);
+    if(editingCustomId===id) resetCustomForm();
+    rebuildTextMaps(); rebuildBankMap(); renderBank();
+    showToast('Phrase personnelle supprimée');
+  }
+
+  /* ================= Volume des enregistrements (Web Audio : GainNode + compresseur) ================= */
+  var VOL_KEY='mahay_bank_volume_v1';
+  var bankVolume=1.5;
+  try{ var sv=parseFloat(localStorage.getItem(VOL_KEY)); if(!isNaN(sv)) bankVolume=Math.min(3,Math.max(0.5,sv)); }catch(e){}
+  var audioCtx=null, masterGain=null;
+  var routedAudioEls=(typeof WeakSet!=='undefined')?new WeakSet():null;
+  function ensureAudioGraph(){
+    if(audioCtx) return audioCtx;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+      audioCtx=new AC();
+      var comp=audioCtx.createDynamicsCompressor();
+      comp.threshold.value=-18; comp.knee.value=24; comp.ratio.value=8; comp.attack.value=0.003; comp.release.value=0.25;
+      masterGain=audioCtx.createGain(); masterGain.gain.value=bankVolume;
+      masterGain.connect(comp); comp.connect(audioCtx.destination);
+    }catch(e){ audioCtx=null; masterGain=null; }
+    return audioCtx;
+  }
+  function routeBankAudio(el){
+    if(!el) return;
+    try{
+      if(routedAudioEls&&routedAudioEls.has(el)){ if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); return; }
+      var ctx=ensureAudioGraph(); if(!ctx||!masterGain) return;
+      var src=ctx.createMediaElementSource(el);
+      src.connect(masterGain);
+      if(routedAudioEls) routedAudioEls.add(el);
+      if(ctx.state==='suspended') ctx.resume();
+    }catch(e){ /* Repli : l'élément joue normalement, sans amplification */ }
+  }
+  var volRangeEl=$('volRange'), volValueEl=$('volValue');
+  function applyVolumeUI(){
+    var pct=Math.round(bankVolume*100);
+    if(volRangeEl) volRangeEl.value=String(pct);
+    if(volValueEl) volValueEl.textContent=pct+' %';
+  }
+  if(volRangeEl){
+    volRangeEl.addEventListener('input',function(){
+      bankVolume=Math.min(3,Math.max(0.5,(parseInt(volRangeEl.value,10)||150)/100));
+      if(masterGain&&audioCtx){ try{ masterGain.gain.setTargetAtTime(bankVolume,audioCtx.currentTime,0.03); }catch(e){ masterGain.gain.value=bankVolume; } }
+      try{ localStorage.setItem(VOL_KEY,String(bankVolume)); }catch(e){}
+      applyVolumeUI();
+    });
+  }
+  applyVolumeUI();
+
+  /* ================= Banque : téléchargements / export / import ================= */
+  function saveBlob(blob,filename){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800);
+  }
+  function downloadOne(id){
+    var rec=recordings[id]; if(!rec) return;
+    saveBlob(rec.blob,id+'.'+rec.ext);
+  }
+  var exportStatus=$('exportStatus');
+  $('manifestBtn').addEventListener('click',function(){
+    saveBlob(new Blob([JSON.stringify(buildManifest(),null,2)],{type:'application/json'}),'manifest.json');
+    exportStatus.textContent='manifest.json téléchargé ('+bankTotalCount()+' phrase(s) enregistrée(s), dont '+bankCount()+' / 200 prédéfinies et '+customRecordedCount()+' personnelle(s)).';
+  });
+  $('zipBtn').addEventListener('click',function(){
+    var n=bankTotalCount(); if(!n) return;
+    if(!window.JSZip){ exportStatus.textContent='Le générateur de .zip n\u2019a pas pu se charger (connexion ?). Téléchargez les audios un par un, ou réessayez en ligne.'; return; }
+    var zipBtn=$('zipBtn'); zipBtn.disabled=true;
+    exportStatus.textContent='Préparation du pack…';
+    var zip=new JSZip();
+    var audioFolder=zip.folder('audio');
+    Object.keys(recordings).sort().forEach(function(id){ audioFolder.file(id+'.'+recordings[id].ext,recordings[id].blob); });
+    zip.file('manifest.json',JSON.stringify(buildManifest(),null,2));
+    zip.file('LISEZ-MOI.txt',
+      'Banque vocale G-Translate — pack enregistré avec votre propre voix\n=========================================================\n\nContenu :\n- manifest.json : la liste des phrases (200 phrases prédéfinies + vos phrases personnelles « Mes phrases », avec le champ anglais quand il existe).\n- audio/ : un fichier audio par phrase enregistrée.\n\nUtilisation : importez ce pack dans la section « Banque vocale » de G-Translate ; chaque traduction correspondant à une phrase du manifest sera lue avec l\u2019audio enregistré, instantanément et hors-ligne.\n\nPhrases enregistrées dans ce pack : '+n+' au total, dont '+bankCount()+' / 200 prédéfinies et '+customRecordedCount()+' personnelle(s).\n');
+    zip.generateAsync({type:'blob'}).then(function(blob){
+      saveBlob(blob,'banque-vocale-g-translate.zip');
+      exportStatus.textContent='Pack téléchargé : '+n+' audio(s) + manifest.json. Gardez-le précieusement comme copie de sécurité.';
+      zipBtn.disabled=false;
+    }).catch(function(){
+      exportStatus.textContent='Échec de la création du .zip. Téléchargez les audios un par un depuis chaque carte.';
+      zipBtn.disabled=false;
+    });
+  });
+  $('btnImportBank').addEventListener('click',function(){ $('bankFileInput').click(); });
+  $('bankFileInput').addEventListener('change',function(){
+    var file=this.files&&this.files[0];
+    this.value='';
+    if(!file) return;
+    if(!window.JSZip){ showError('Impossible de lire le fichier .zip : la bibliothèque de décompression n\u2019a pas pu se charger (connexion requise pour ce premier chargement). Réessayez en ligne.'); return; }
+    hideError();
+    var wrap=$('bankProgressWrap'),bar=$('bankProgressBar'),label=$('bankProgressLabel');
+    var btn=$('btnImportBank'); btn.disabled=true;
+    wrap.classList.add('show'); bar.style.width='8%'; label.textContent='Lecture du pack…';
+    importBankZip(file,function(done,total){ if(total>0){ bar.style.width=Math.round(10+(done/total)*85)+'%'; label.textContent='Import des audios… '+done+' / '+total; } })
+    .then(function(res){
+      bar.style.width='100%';
+      label.textContent='Banque importée : '+res.count+' phrase'+(res.count>1?'s':'')+(res.skipped?' • '+res.skipped+' entrée'+(res.skipped>1?'s':'')+' sans audio ignorée'+(res.skipped>1?'s':''):'')+'. Votre voix sera jouée en priorité, hors-ligne.';
+      exportStatus.textContent='';
+      showToast('Banque vocale importée : '+res.count+' phrases');
+      setTimeout(function(){ wrap.classList.remove('show'); },1200);
+    }).catch(function(err){
+      var code=err&&err.message?err.message:'';
+      var msg='Import de la banque impossible. Vérifiez qu\u2019il s\u2019agit bien d\u2019un .zip exporté par G-Translate ou par le studio « Banque vocale G-Translate ».';
+      if(code==='manifest-missing') msg='Pack incomplet : aucun fichier manifest.json trouvé dans ce .zip. Réexportez la banque.';
+      else if(code==='manifest-invalid') msg='Le manifest.json de ce pack est illisible (JSON invalide). Réexportez la banque.';
+      else if(code==='manifest-empty') msg='Le manifest.json de ce pack ne contient aucune phrase.';
+      else if(code==='no-audio-found') msg='Aucun audio correspondant au manifest n\u2019a été trouvé dans ce .zip.';
+      else if(code==='jszip-unavailable') msg='Impossible de lire le fichier .zip : bibliothèque de décompression indisponible. Réessayez en ligne.';
+      label.textContent=msg; showError(msg);
+      setTimeout(function(){ wrap.classList.remove('show'); },800);
+    }).finally(function(){ btn.disabled=false; });
+  });
+  $('btnDeleteBank').addEventListener('click',function(){
+    if(activeRec) stopRecording();
+    ttsProvider.stop();
+    var ids=Object.keys(recordings);
+    ids.forEach(function(id){ if(recordings[id].url){ try{URL.revokeObjectURL(recordings[id].url);}catch(e){} } syncCardAfterChange(id); });
+    recordings={}; rebuildBankMap();
+    var cids=customPhrases.map(function(c){ return c.id; });
+    customPhrases=[]; rebuildTextMaps();
+    cids.forEach(function(cid){ customDeleteOne(cid); });
+    renderBank();
+    bankClearAll().then(function(){
+      ids.forEach(function(id){ syncCardAfterChange(id); });
+      updateBankProgress(); applyBankFilters();
+      var label=$('bankProgressLabel'); if(label) label.textContent='';
+      showToast('Banque vocale supprimée de cet appareil');
+    });
+  });
+
+  /* ================= Autorisation du micro : UNE seule pour toute l'appli (dictée + banque) ================= */
+  var micState='pending', micGranted=false, micHelpDismissed=false;
+  var MIC_LABELS={pending:'Non demandée',granted:'Accordée',denied:'Refusée',insecure:'Bloquée : page non sécurisée',unsupported:'Indisponible dans ce navigateur',nodevice:'Aucun micro trouvé',busy:'Micro déjà utilisé'};
+  function isInsecureMicContext(){ return !window.isSecureContext||location.protocol==='file:'||location.protocol==='http:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'; }
+  function detectBrowserHelp(){
+    var ua=navigator.userAgent||'';
+    var isIOS=/iPhone|iPad|iPod/i.test(ua), isAndroid=/Android/i.test(ua);
+    if(/Edg\//i.test(ua)) return {name:'Edge',steps:['Cliquez le cadenas 🔒 à gauche de l\u2019adresse, en haut.','Cliquez « Autorisations pour ce site ».','À côté de « Microphone », choisissez « Autoriser ».','Rechargez la page, puis touchez « Réessayer » ci-dessous.']};
+    if(/Firefox\//i.test(ua)||/FxiOS/i.test(ua)) return {name:'Firefox',steps:['Cliquez l\u2019icône micro ou le cadenas dans la barre d\u2019adresse.','Supprimez le blocage du micro (croix à côté de « Bloqué » / « Autorisation refusée »).','Choisissez « Autoriser » pour le microphone.','Touchez « Réessayer » ci-dessous.']};
+    if(isIOS&&/CriOS/i.test(ua)) return {name:'Chrome sur iPhone',steps:['Ouvrez Réglages iOS → Chrome → Microphone : activez-le.','Revenez ici et touchez « Réessayer ».','Si le site reste bloqué : ⋮ dans Chrome → Paramètres → Paramètres des sites → Microphone → autorisez ce site.']};
+    if(isIOS) return {name:'Safari sur iPhone',steps:['Dans Safari, touchez « aA » à gauche de l\u2019adresse → « Réglages du site web » → Microphone → « Autoriser ».','Ou : Réglages iOS → Safari → Microphone → « Autoriser » / « Demander ».','Revenez sur cette page et touchez « Réessayer » ci-dessous.']};
+    if(/Safari\//i.test(ua)&&!/Chrome\//i.test(ua)) return {name:'Safari',steps:['Menu Safari → Réglages → Sites web → Microphone.','Pour ce site, choisissez « Autoriser ».','Rechargez la page, puis touchez « Réessayer ».']};
+    if(isAndroid&&/Chrome\//i.test(ua)) return {name:'Chrome Android',steps:['Touchez ⋮ en haut à droite → Paramètres.','« Paramètres des sites » → « Microphone ».','Activez le micro et, si ce site est dans « Bloqués », retirez-le / autorisez-le.','Revenez ici et touchez « Réessayer » ci-dessous.']};
+    if(/Chrome\//i.test(ua)) return {name:'Chrome',steps:['Cliquez l\u2019icône 🔒 ou les réglages à gauche de l\u2019adresse, en haut.','Ouvrez « Paramètres du site » → « Microphone ».','Choisissez « Autoriser » pour le microphone.','Rechargez la page, puis touchez « Réessayer » ci-dessous.']};
+    return {name:'votre navigateur',steps:['Cliquez le cadenas 🔒 à gauche de l\u2019adresse.','Ouvrez les autorisations du site → Microphone → « Autoriser ».','Rechargez la page, puis touchez « Réessayer » ci-dessous.']};
+  }
+  function micHelpContent(state){
+    var b=detectBrowserHelp();
+    if(state==='denied') return {title:'🎙️ Micro refusé — à réautoriser dans '+b.name,intro:'Une page web ne peut pas changer les réglages du navigateur à votre place. Faites ceci, une seule fois :',steps:b.steps,extra:'Dès que c\u2019est autorisé, la dictée et les enregistrements de la banque se débloquent tout de suite. Vous pouvez aussi continuer en tapant votre texte.'};
+    if(state==='insecure') return {title:'🎙️ Micro bloqué : page non sécurisée',intro:'Le navigateur n\u2019autorise le micro que sur une page en https (ou localhost) — pas en http ni depuis un fichier local.',steps:['Ouvrez G-Translate depuis son adresse https (pas un fichier téléchargé, pas http).','Rechargez la page une fois en https.','Touchez « Réessayer » et acceptez la demande du micro.'],extra:'Adresse actuelle : '+location.protocol+'//'+(location.host||'')};
+    if(state==='unsupported') return {title:'🎙️ Micro indisponible dans ce navigateur',intro:'Ce navigateur ne donne pas accès au micro aux pages web.',steps:['Ouvrez G-Translate dans Chrome, Edge ou Safari récent (en https).','Touchez « Réessayer » et acceptez la demande du micro.'],extra:'En attendant, la saisie texte fonctionne normalement.'};
+    if(state==='nodevice') return {title:'🎙️ Aucun micro trouvé',intro:'Aucun micro utilisable n\u2019a été détecté sur cet appareil.',steps:['Vérifiez qu\u2019un micro / casque est branché et non coupé (bouton muet).','Sur le téléphone, vérifiez Réglages → Applications → navigateur → Autorisations → Microphone.','Fermez les applis qui pourraient retenir le micro, puis touchez « Réessayer ».'],extra:''};
+    if(state==='busy') return {title:'🎙️ Micro déjà utilisé',intro:'Une autre application ou un autre onglet utilise déjà le micro.',steps:['Fermez l\u2019autre application / l\u2019autre onglet qui enregistre (appel, dictée, visio…).','Attendez 2 secondes, puis touchez « Réessayer ».'],extra:''};
+    return null;
+  }
+  function renderMicHelp(){
+    var content=micHelpContent(micState);
+    var show=!!content&&!micHelpDismissed;
+    ['micHelpMain','micHelpBank'].forEach(function(id){
+      var panel=$(id); if(!panel) return;
+      panel.hidden=!show;
+      if(!show||!content) return;
+      var t=panel.querySelector('.mic-help-title'); if(t) t.textContent=content.title;
+      var intro=panel.querySelector('.mic-help-intro'); if(intro) intro.textContent=content.intro;
+      var ol=panel.querySelector('.mic-help-steps'); if(ol){ ol.innerHTML=''; content.steps.forEach(function(s){ var li=document.createElement('li'); li.textContent=s; ol.appendChild(li); }); }
+      var ex=panel.querySelector('.mic-help-extra'); if(ex){ ex.textContent=content.extra||''; ex.style.display=content.extra?'':'none'; }
+    });
+  }
+  function micCardEls(suffix){
+    return {card:$('micCard'+suffix),label:$('micStateLabel'+suffix),allowBtn:$('micAllowBtn'+suffix),allowLabel:$('micAllowLabel'+suffix),retryBtn:$('micRetryBtn'+suffix),denied:$('micDenied'+suffix),insecure:$('micInsecure'+suffix),unsupported:$('micUnsupported'+suffix),error:$('micError'+suffix)};
+  }
+  /* Carte de l'écran principal (suffixe Main) + carte de la section Banque : même état partagé */
+  var micCards=[micCardEls('Main'),micCardEls('')].filter(function(c){ return !!c.card; });
+  function updateRecButtons(){
+    document.body.classList.toggle('mic-locked',!micGranted);
+    document.querySelectorAll('#viewBank .rec-btn').forEach(function(b){
+      if(activeRec&&activeRec.card&&activeRec.card.querySelector('.rec-btn')===b){ b.disabled=false; return; }
+      b.disabled=!micGranted;
+    });
+    if(els.micBtn){ els.micBtn.disabled=srUnsupported||!SR; }
+    if(!isListening&&SR&&!srUnsupported){
+      if(!micGranted) els.micState.textContent='Touchez le micro pour autoriser et parler';
+      else els.micState.textContent='Micro prêt — touchez pour parler';
+    }
+  }
+  function setMicState(state){
+    if(state!==micState) micHelpDismissed=false;
+    micState=state; micGranted=(state==='granted');
+    if(micGranted){ micHelpDismissed=false; hideError(); }
+    micCards.forEach(function(c){
+      c.card.setAttribute('data-state',state);
+      c.card.classList.toggle('granted',state==='granted');
+      if(c.label) c.label.textContent=MIC_LABELS[state]||state;
+      if(c.allowBtn) c.allowBtn.hidden=(state!=='pending');
+      if(c.denied) c.denied.hidden=(state!=='denied');
+      if(c.insecure) c.insecure.hidden=(state!=='insecure');
+      if(c.unsupported) c.unsupported.hidden=(state!=='unsupported');
+      if(state==='granted'&&c.error) c.error.hidden=true;
+    });
+    var bmb=$('bankMicBtn');
+    if(bmb){
+      bmb.classList.toggle('granted',state==='granted');
+      bmb.classList.toggle('denied',state==='denied'||state==='insecure'||state==='unsupported'||state==='nodevice'||state==='busy');
+      bmb.setAttribute('aria-label',state==='granted'?'Micro autorisé':'Activer le micro');
+      bmb.setAttribute('title',state==='granted'?'Micro autorisé':(MIC_LABELS[state]||'Activer le micro'));
+    }
+    renderMicHelp();
+    updateRecButtons();
+  }
+  function setMicButtonsBusy(busy){
+    micCards.forEach(function(c){
+      if(c.allowBtn) c.allowBtn.disabled=busy;
+      if(c.retryBtn) c.retryBtn.disabled=busy;
+      if(c.allowLabel) c.allowLabel.textContent=busy?'Demande en cours…':'Autoriser le micro';
+    });
+  }
+  function showMicError(msg){
+    micCards.forEach(function(c){ if(c.error){ c.error.textContent=msg; c.error.hidden=false; } });
+  }
+  function handleMicError(err){
+    var name=(err&&err.name)?err.name:'';
+    if(name==='NotAllowedError'||name==='SecurityError') setMicState('denied');
+    else if(name==='NotFoundError'||name==='DevicesNotFoundError'||name==='OverconstrainedError') setMicState('nodevice');
+    else if(name==='NotReadableError'||name==='TrackStartError'||name==='AbortError') setMicState('busy');
+    else if(isInsecureMicContext()) setMicState('insecure');
+    else { micHelpDismissed=false; setMicState('denied'); }
+    return name;
+  }
+  function requestMic(){
+    micHelpDismissed=false;
+    if(isInsecureMicContext()){ setMicState('insecure'); return Promise.resolve(false); }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ setMicState('unsupported'); return Promise.resolve(false); }
+    micCards.forEach(function(c){ if(c.error) c.error.hidden=true; });
+    document.querySelectorAll('.mic-help-retry').forEach(function(b){ b.disabled=true; b.textContent='Demande en cours…'; });
+    setMicButtonsBusy(true);
+    return navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      setMicButtonsBusy(false);
+      document.querySelectorAll('.mic-help-retry').forEach(function(b){ b.disabled=false; b.textContent='↻ Réessayer'; });
+      setMicState('granted');
+      showToast('Micro autorisé');
+      return true;
+    }).catch(function(err){
+      setMicButtonsBusy(false);
+      document.querySelectorAll('.mic-help-retry').forEach(function(b){ b.disabled=false; b.textContent='↻ Réessayer'; });
+      handleMicError(err);
+      return false;
+    });
+  }
+  micCards.forEach(function(c){
+    if(c.allowBtn) c.allowBtn.addEventListener('click',requestMic);
+    if(c.retryBtn) c.retryBtn.addEventListener('click',requestMic);
+  });
+  var bankMicBtnEl=$('bankMicBtn');
+  if(bankMicBtnEl) bankMicBtnEl.addEventListener('click',function(){
+    if(micGranted){ showToast('Micro déjà autorisé'); return; }
+    micHelpDismissed=false; renderMicHelp();
+    requestMic().then(function(ok){
+      if(ok) return;
+      if(micState==='denied') showToast('Micro refusé — suivez les étapes du panneau, puis Réessayer');
+      else if(micState==='insecure') showToast('Micro bloqué : page non sécurisée (https requis)');
+      else if(micState==='unsupported') showToast('Micro indisponible dans ce navigateur');
+      else if(micState==='busy') showToast('Micro déjà utilisé — fermez l\u2019autre appli, puis Réessayer');
+      else showToast('Micro introuvable — vérifiez votre micro, puis Réessayer');
+      var p=$('micHelpBank'); if(p&&!p.hidden) p.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  });
+  /* Boutons du panneau d\u2019aide : Réessayer relance getUserMedia, Fermer masque jusqu\u2019au prochain essai */
+  document.querySelectorAll('.mic-help-retry').forEach(function(b){ b.addEventListener('click',function(){ requestMic(); }); });
+  document.querySelectorAll('.mic-help-close').forEach(function(b){ b.addEventListener('click',function(){ micHelpDismissed=true; renderMicHelp(); }); });
+  function applyPermState(state){
+    if(state==='granted') setMicState('granted');
+    else if(state==='denied'){ if(micState!=='denied') setMicState('denied'); else { micState='denied'; renderMicHelp(); } }
+    else if(state==='prompt'&&micState!=='granted'&&micState!=='denied'&&micState!=='nodevice'&&micState!=='busy') setMicState('pending');
+  }
+  var micPermStatus=null;
+  function recheckMicPermission(){
+    if(!navigator.permissions||!navigator.permissions.query) return;
+    try{
+      navigator.permissions.query({name:'microphone'}).then(function(st){ applyPermState(st.state); }).catch(function(){});
+    }catch(e){}
+  }
+  var micInitDone=false;
+  function initMic(){
+    if(isInsecureMicContext()){ setMicState('insecure'); return; }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ setMicState('unsupported'); return; }
+    if(micInitDone){ recheckMicPermission(); updateRecButtons(); return; }
+    micInitDone=true;
+    if(micState==='pending') setMicState('pending'); else renderMicHelp();
+    if(navigator.permissions&&navigator.permissions.query){
+      try{
+        var pq=navigator.permissions.query({name:'microphone'});
+        if(pq&&typeof pq.then==='function'){
+          pq.then(function(status){
+            micPermStatus=status;
+            applyPermState(status.state);
+            var onChange=function(){ applyPermState(status.state); if(status.state==='granted') showToast('Micro autorisé'); };
+            if(status.addEventListener) status.addEventListener('change',onChange);
+            else status.onchange=onChange;
+          }).catch(function(){});
+        }
+      }catch(e){}
+    }
+    /* Au retour des réglages du navigateur, revérifier tout de suite */
+    window.addEventListener('focus',recheckMicPermission);
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) recheckMicPermission(); });
+  }
+
+  /* ================= Init ================= */
+  if('speechSynthesis' in window){ ttsProvider.refresh(); window.speechSynthesis.onvoiceschanged=function(){ ttsProvider.refresh(); }; }
+  setupRecognition();
+  updateLangUI();
+  loadHistory();
+  renderBank();
+  initMic();
+  ensureBankLoaded().then(function(n){ if(n>0) showToast('Banque vocale restaurée : '+n+' phrase'+(n>1?'s':'')+' avec votre voix'); });
+})();
+</script>
+</body>
+</html>
