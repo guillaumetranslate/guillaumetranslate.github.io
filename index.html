@@ -1573,7 +1573,7 @@ body.app-locked{overflow:hidden}
       +'<p class="rec-locked">Micro non autorisé — touchez le bouton micro en haut à droite.</p>'
       
       +'<div class="mic-error" role="alert"></div>'
-      +'<div class="player"><p class="pending-note" hidden>Prise en attente — écoutez-la, puis validez-la :</p><audio controls preload="metadata"></audio><div class="player-actions"><button type="button" class="btn primary add-to-bank" hidden>✓ Ajouter à la banque</button><button type="button" class="btn small dl-one">⬇ Télécharger cet audio</button><button type="button" class="btn small danger del-one">Supprimer la prise</button></div></div>'
+      +'<div class="player"><p class="pending-note" hidden>Prise en attente — écoutez-la, puis validez-la :</p><audio controls preload="metadata"></audio><div class="player-actions"><button type="button" class="btn primary add-to-bank" hidden>✓ Ajouter à la banque</button><button type="button" class="btn small primary add-to-bank-alt">✓ Ajouter à la banque</button><button type="button" class="btn small danger del-one">Supprimer la prise</button></div></div>'
       +'</div></article>';
   }
   function cardHTMLCustom(c){
@@ -1584,7 +1584,7 @@ body.app-locked{overflow:hidden}
       +'<p class="rec-locked">Micro non autorisé — touchez le bouton micro en haut à droite.</p>'
       
       +'<div class="mic-error" role="alert"></div>'
-      +'<div class="player"><p class="pending-note" hidden>Prise en attente — écoutez-la, puis validez-la :</p><audio controls preload="metadata"></audio><div class="player-actions"><button type="button" class="btn primary add-to-bank" hidden>✓ Ajouter à la banque</button><button type="button" class="btn small dl-one">⬇ Télécharger cet audio</button><button type="button" class="btn small danger del-one">Supprimer la prise</button></div></div>'
+      +'<div class="player"><p class="pending-note" hidden>Prise en attente — écoutez-la, puis validez-la :</p><audio controls preload="metadata"></audio><div class="player-actions"><button type="button" class="btn primary add-to-bank" hidden>✓ Ajouter à la banque</button><button type="button" class="btn small primary add-to-bank-alt">✓ Ajouter à la banque</button><button type="button" class="btn small danger del-one">Supprimer la prise</button></div></div>'
       +'</div>'
       +'<div class="entry-actions"><button type="button" class="btn small edit-one">✎ Modifier la phrase</button><button type="button" class="btn small danger del-entry">Supprimer la phrase</button></div>'
       +'</article>';
@@ -1614,7 +1614,7 @@ body.app-locked{overflow:hidden}
       player.classList.toggle('pending',!!pending);
       if(note) note.hidden=!pending;
       if(addBtn) addBtn.hidden=!pending;
-      var dlBtn=player.querySelector('.dl-one'); if(dlBtn) dlBtn.style.display=pending?'none':'';
+      var altBtn=player.querySelector('.add-to-bank-alt'); if(altBtn) altBtn.style.display=pending?'none':'';
       var audio=player.querySelector('audio');
       if(audio.getAttribute('src')!==rec.url){ audio.src=rec.url; }
       routeBankAudio(audio);
@@ -1668,7 +1668,7 @@ body.app-locked{overflow:hidden}
       if(activeRec&&activeRec.id===id) stopRecording();
       else if(!activeRec) startRecording(id,card);
     });
-    card.querySelector('.dl-one').addEventListener('click',function(){ downloadOne(id); });
+    var altAddBtn=card.querySelector('.add-to-bank-alt'); if(altAddBtn) altAddBtn.addEventListener('click',function(){ if(pendingRecordings[id]){ commitPendingToBank(id,card); } else if(recordings[id]){ var stAlt=card.querySelector('.rec-state'); if(stAlt) stAlt.textContent='\u2713 Cette prise est d\u00e9j\u00e0 dans la banque.'; showToast('Cette prise est d\u00e9j\u00e0 dans la banque'); } });
     var addBtn=card.querySelector('.add-to-bank');
     if(addBtn) addBtn.addEventListener('click',function(){ commitPendingToBank(id,card); });
     card.querySelector('.del-one').addEventListener('click',function(){
