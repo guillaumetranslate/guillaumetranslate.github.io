@@ -2180,11 +2180,19 @@ body.app-locked{overflow:hidden}
       cancelBtn=document.getElementById('lockCancel');
   var mode='unlock'; /* unlock | create | confirm | current | new | newconfirm */
   var entry='', firstEntry='', busy=false;
+  var changeFlow=false; /* vrai uniquement si l'écran est ouvert depuis les préférences, application déjà déverrouillée */
 
   function loadPin(){
     try{ var raw=localStorage.getItem(PIN_KEY); if(!raw) return null; var p=JSON.parse(raw); return (p&&p.salt&&p.hash)?p:null; }catch(e){ return null; }
   }
-  function savePin(rec){ try{ localStorage.setItem(PIN_KEY,JSON.stringify(rec)); }catch(e){} }
+  /* Code lu une seule fois à l'ouverture : c'est sa présence (ou non) qui décide de
+     l'écran affiché — saisie du code s'il existe déjà, création au premier lancement seulement. */
+  var pinRecord=loadPin();
+  function savePin(rec){
+    try{ localStorage.setItem(PIN_KEY,JSON.stringify(rec)); }catch(e){ return false; }
+    var back=loadPin();
+    return !!(back&&back.salt===rec.salt&&back.hash===rec.hash);
+  }
   function randomSalt(){
     var bytes=new Uint8Array(16);
     if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(bytes);
@@ -2230,19 +2238,20 @@ body.app-locked{overflow:hidden}
     if(navigator.vibrate){ try{ navigator.vibrate(120); }catch(e){} }
   }
   function unlock(){
+    changeFlow=false;
     screen.hidden=true;
     document.body.classList.remove('app-locked');
     entry=''; firstEntry='';
   }
   function submit(){
     if(busy||entry.length<4) return;
-    var pin=loadPin();
+    var pin=pinRecord||loadPin();
     if(mode==='unlock'||mode==='current'){
-      if(!pin){ setMode('create'); return; }
+      if(!pin){ fail('Aucun code enregistré sur cet appareil — rechargez la page.'); return; }
       busy=true; render();
       hashPin(entry,pin.salt).then(function(h){
         busy=false;
-        if(h===pin.hash){ if(mode==='unlock') unlock(); else setMode('new'); }
+        if(h===pin.hash){ pinRecord=pin; if(mode==='unlock') unlock(); else setMode('new'); }
         else fail(mode==='unlock'?'Code incorrect — réessayez.':'Code actuel incorrect — réessayez.');
       }).catch(function(){ busy=false; fail('Vérification impossible — réessayez.'); });
     }
@@ -2258,9 +2267,16 @@ body.app-locked{overflow:hidden}
         return;
       }
       busy=true; render();
-      var salt=randomSalt(), code=entry;
+      var salt=randomSalt(), code=entry, fromMode=mode;
       hashPin(code,salt).then(function(h){
-        savePin({salt:salt,hash:h});
+        var rec={salt:salt,hash:h};
+        if(!savePin(rec)){
+          busy=false; firstEntry='';
+          setMode(fromMode==='confirm'?'create':'new',true);
+          msgEl.textContent='Enregistrement impossible sur cet appareil — réessayez.';
+          return;
+        }
+        pinRecord=rec;
         busy=false;
         unlock();
       }).catch(function(){ busy=false; fail('Enregistrement impossible — réessayez.'); });
@@ -2283,15 +2299,20 @@ body.app-locked{overflow:hidden}
     else if(e.key==='Backspace'){ entry=entry.slice(0,-1); render(); }
     else if(e.key==='Enter'){ submit(); }
   });
-  cancelBtn.addEventListener('click',function(){ unlock(); });
+  cancelBtn.addEventListener('click',function(){ if(changeFlow) unlock(); });
   var changeBtn=document.getElementById('changeCodeBtn');
   if(changeBtn) changeBtn.addEventListener('click',function(){
+    changeFlow=true;
     screen.hidden=false;
     document.body.classList.add('app-locked');
     setMode('current');
     window.scrollTo(0,0);
   });
-  setMode(loadPin()?'unlock':'create');
+  /* Ouverture : si un code existe déjà sur l'appareil, on demande uniquement ce code
+     pour accéder à l'application (aucune création ni changement proposés à cet écran).
+     La création n'apparaît qu'au tout premier lancement, quand aucun code n'est enregistré,
+     et le changement reste réservé aux préférences, après déverrouillage. */
+  setMode(pinRecord?'unlock':'create');
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script></body>
