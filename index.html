@@ -292,6 +292,7 @@ body.mic-locked .rec-locked{display:block}
 .custom-section .cat-head{margin-top:18px}
 .custom-empty{font-size:13px;color:var(--muted);background:var(--surface);border:1.5px dashed var(--border);border-radius:14px;padding:14px;text-align:center;margin-top:10px}
 .custom-empty[hidden]{display:none !important}
+.custom-limit{font-size:12.5px;color:var(--muted);font-weight:700;margin:10px 0 0}
 /* ===== Amélioration interface : hiérarchie, lisibilité, tactile, petits écrans ===== */
 ::selection{background:var(--accent-light)}
 .topbar{padding:18px 2px 14px}
@@ -596,6 +597,7 @@ body.app-locked{overflow:hidden}
         <button type="button" class="btn" id="customCancelBtn" hidden>Annuler la modification</button>
         <span class="export-status" id="customStatus" aria-live="polite"></span>
       </div>
+      <p class="custom-limit" id="customLimit">0 sur 800 phrases personnelles</p>
     </section>
     <section class="custom-section" id="customSection" aria-label="Mes phrases">
       <h2 class="cat-head" data-cat-head="custom" id="customHead">Mes phrases<span class="cat-count" id="customCount"></span></h2>
@@ -689,6 +691,7 @@ body.app-locked{overflow:hidden}
 
   /* ================= Phrases personnelles (« Mes phrases ») ================= */
   var customPhrases=[]; /* {id, fr, mg, en, createdAt} — proposées par l'utilisateur */
+  var MAX_CUSTOM=800; /* Limite de phrases personnelles, affichée « X sur 800 » (aucune limite à 15 n'existait : « 13 sur 15 » était le compteur enregistrées/total) */
   function customById(id){ for(var i=0;i<customPhrases.length;i++){ if(customPhrases[i].id===id) return customPhrases[i]; } return null; }
   /* Date de création d'une phrase personnelle : champ createdAt s'il existe, sinon horodatage encodé dans l'identifiant « perso-… » */
   function customTime(c){
@@ -1038,9 +1041,23 @@ body.app-locked{overflow:hidden}
     if(bankLoaded) return Promise.resolve(Object.keys(recordings).length);
     if(bankLoadPromise) return bankLoadPromise;
     bankLoadPromise=Promise.all([customReadAll(),bankReadAll()]).then(function(res){
-      customPhrases=(res[0]||[]).filter(function(c){ return c&&c.id&&c.fr&&c.mg; }).map(function(c){ return {id:String(c.id),fr:String(c.fr),mg:String(c.mg),en:c.en?String(c.en):'',createdAt:(typeof c.createdAt==='number'&&isFinite(c.createdAt))?c.createdAt:undefined}; });
+      var loaded=(res[0]||[]).filter(function(c){ return c&&c.id&&c.fr&&c.mg; }).map(function(c){ return {id:String(c.id),fr:String(c.fr),mg:String(c.mg),en:c.en?String(c.en):'',createdAt:(typeof c.createdAt==='number'&&isFinite(c.createdAt))?c.createdAt:undefined}; });
+      /* Fusion, jamais écrasement : une phrase ajoutée (ou une prise validée) pendant
+         le chargement initial — lent sur téléphone, tous les audios sont relus — doit
+         survivre à la fin du chargement, sinon elle disparaît aussitôt de l'écran. */
+      var loadedIds={}; loaded.forEach(function(c){ loadedIds[c.id]=true; });
+      var addedDuringLoad=customPhrases.filter(function(c){ return !loadedIds[c.id]; });
+      customPhrases=loaded.concat(addedDuringLoad);
       rebuildTextMaps();
-      applyRowsToRecordings(res[1]); bankLoaded=true;
+      var keptRecs=recordings;
+      applyRowsToRecordings(res[1]);
+      Object.keys(keptRecs).forEach(function(id){
+        if(!recordings[id]&&keptRecs[id]&&keptRecs[id].blob){
+          recordings[id]={blob:keptRecs[id].blob,url:URL.createObjectURL(keptRecs[id].blob),ext:keptRecs[id].ext,mime:keptRecs[id].mime};
+        }
+      });
+      rebuildBankMap();
+      bankLoaded=true;
       renderBank();
       return Object.keys(recordings).length;
     }).catch(function(){ bankLoaded=true; return 0; });
@@ -1567,7 +1584,9 @@ body.app-locked{overflow:hidden}
       var badge=card.querySelector('.badge'); if(badge) badge.textContent=done?'✓ Enregistré':'À faire';
     });
     var ccCustom=$('customCount');
-    if(ccCustom) ccCustom.textContent=customPhrases.length?('— '+customRecordedCount()+' / '+customPhrases.length+' enregistrées'):'';
+    if(ccCustom) ccCustom.textContent='— '+customRecordedCount()+' / '+customPhrases.length+' enregistrées · '+customPhrases.length+' sur '+MAX_CUSTOM;
+    var clEl=$('customLimit');
+    if(clEl) clEl.textContent=customPhrases.length+' sur '+MAX_CUSTOM+' phrases personnelles';
     var ce=$('customEmpty');
     if(ce) ce.hidden=customPhrases.length>0;
     document.querySelectorAll('#bankList .cat-head').forEach(function(h){
@@ -2213,26 +2232,47 @@ body.app-locked{overflow:hidden}
   function submitCustomForm(){
     var fr=customFrEl.value.trim(), mg=customMgEl.value.trim(), en=customEnEl.value.trim();
     if(!fr||!mg){ if(customStatus) customStatus.textContent='Écrivez au moins le français et le malagasy.'; return; }
-    if(editingCustomId){
-      var c=customById(editingCustomId);
-      if(!c){ resetCustomForm(); return; }
-      c.fr=fr; c.mg=mg; c.en=en;
-      customPutOne({id:c.id,fr:c.fr,mg:c.mg,en:c.en,createdAt:(typeof c.createdAt==='number'&&isFinite(c.createdAt))?c.createdAt:undefined}).catch(function(){});
-      var rec=recordings[c.id];
-      if(rec) bankPutOne({id:c.id,fr:fr,mg:mg,categorie:'Mes phrases',fichier:'audio/'+c.id+'.'+rec.ext,blob:rec.blob,mime:rec.mime,ext:rec.ext}).catch(function(){});
-      rebuildTextMaps(); rebuildBankMap(); renderBank();
-      resetCustomForm();
-      if(customStatus) customStatus.textContent='Phrase modifiée et sauvegardée.';
-      showToast('Phrase personnelle modifiée');
-    } else {
+    if(customAddBtn&&customAddBtn.disabled) return;
+    if(customAddBtn) customAddBtn.disabled=true;
+    if(customStatus) customStatus.textContent='Enregistrement en cours…';
+    /* Attendre la fin du chargement initial de la banque avant d'ajouter : sans cela,
+       une phrase ajoutée pendant ce chargement pouvait être écrasée par la liste relue
+       depuis l'appareil et disparaître aussitôt — le « ça ne s'enregistre pas » signalé.
+       Le succès n'est annoncé qu'après l'écriture réelle sur l'appareil (IndexedDB) :
+       avant, un échec de sauvegarde était silencieux et le message disait « ajoutée »
+       alors que rien n'était gardé. */
+    ensureBankLoaded().then(function(){
+      if(editingCustomId){
+        var c=customById(editingCustomId);
+        if(!c){ resetCustomForm(); return null; }
+        c.fr=fr; c.mg=mg; c.en=en;
+        var rec=recordings[c.id];
+        if(rec) bankPutOne({id:c.id,fr:fr,mg:mg,categorie:'Mes phrases',fichier:'audio/'+c.id+'.'+rec.ext,blob:rec.blob,mime:rec.mime,ext:rec.ext}).catch(function(){});
+        rebuildTextMaps(); rebuildBankMap(); renderBank();
+        return customPutOne({id:c.id,fr:c.fr,mg:c.mg,en:c.en,createdAt:(typeof c.createdAt==='number'&&isFinite(c.createdAt))?c.createdAt:undefined}).then(function(){
+          resetCustomForm();
+          if(customStatus) customStatus.textContent='Phrase modifiée et sauvegardée.';
+          showToast('Phrase personnelle modifiée');
+        });
+      }
+      if(customPhrases.length>=MAX_CUSTOM){
+        if(customStatus) customStatus.textContent='Limite atteinte : '+MAX_CUSTOM+' phrases personnelles maximum. Supprimez-en une pour en ajouter une autre.';
+        return null;
+      }
       var def={id:newCustomId(),fr:fr,mg:mg,en:en,createdAt:Date.now()};
       customPhrases.push(def);
-      customPutOne(def).catch(function(){});
       rebuildTextMaps(); renderBank();
-      resetCustomForm();
-      if(customStatus) customStatus.textContent='Phrase ajoutée dans « Mes phrases » — enregistrez votre voix sur sa carte ci-dessous.';
-      showToast('Phrase ajoutée à votre banque');
-    }
+      return customPutOne(def).then(function(){
+        resetCustomForm();
+        if(customStatus) customStatus.textContent='Phrase ajoutée dans « Mes phrases » — enregistrez votre voix sur sa carte ci-dessous.';
+        showToast('Phrase ajoutée à votre banque');
+      });
+    }).catch(function(){
+      if(customStatus) customStatus.textContent='⚠ La sauvegarde sur cet appareil a échoué (stockage plein ou bloqué par le navigateur). La phrase reste visible ici, mais elle disparaîtra à la fermeture — libérez de l\u2019espace, puis réessayez.';
+      showToast('Sauvegarde impossible sur cet appareil');
+    }).then(function(){
+      if(customAddBtn) customAddBtn.disabled=false;
+    });
   }
   if(customAddBtn) customAddBtn.addEventListener('click',submitCustomForm);
   if(customCancelBtn) customCancelBtn.addEventListener('click',function(){ resetCustomForm(); if(customStatus) customStatus.textContent=''; });
