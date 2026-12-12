@@ -597,17 +597,17 @@ body.app-locked{overflow:hidden}
         <span class="export-status" id="customStatus" aria-live="polite"></span>
       </div>
     </section>
+    <section class="custom-section" id="customSection" aria-label="Mes phrases">
+      <h2 class="cat-head" data-cat-head="custom" id="customHead">Mes phrases<span class="cat-count" id="customCount"></span></h2>
+      <div id="customList"></div>
+      <p class="custom-empty" id="customEmpty">Aucune phrase personnelle pour le moment — ajoutez-en une avec « + Ajouter mes propres mots » ci-dessus.</p>
+    </section>
+
     <section class="vol-card" aria-label="Volume des enregistrements">
       <div class="vol-row">
         <input type="range" id="volRange" min="50" max="300" step="10" value="150" aria-label="Volume des enregistrements, en pourcentage">
         <span class="vol-value" id="volValue">150 %</span>
       </div>
-    </section>
-
-    <section class="custom-section" id="customSection" aria-label="Mes phrases">
-      <h2 class="cat-head" data-cat-head="custom" id="customHead">Mes phrases<span class="cat-count" id="customCount"></span></h2>
-      <div id="customList"></div>
-      <p class="custom-empty" id="customEmpty">Aucune phrase personnelle pour le moment — ajoutez-en une avec « + Ajouter mes propres mots » ci-dessus.</p>
     </section>
 
     <div class="bank-toolbar" role="region" aria-label="Progression et filtres de la banque">
@@ -688,8 +688,23 @@ body.app-locked{overflow:hidden}
   function phraseById(id){ for(var i=0;i<PHRASES.length;i++){ if(padId(i+1)===id) return {id:id,fr:PHRASES[i][0],mg:PHRASES[i][1],cat:PHRASES[i][2]}; } return null; }
 
   /* ================= Phrases personnelles (« Mes phrases ») ================= */
-  var customPhrases=[]; /* {id, fr, mg, en} — proposées par l'utilisateur */
+  var customPhrases=[]; /* {id, fr, mg, en, createdAt} — proposées par l'utilisateur */
   function customById(id){ for(var i=0;i<customPhrases.length;i++){ if(customPhrases[i].id===id) return customPhrases[i]; } return null; }
+  /* Date de création d'une phrase personnelle : champ createdAt s'il existe, sinon horodatage encodé dans l'identifiant « perso-… » */
+  function customTime(c){
+    if(c&&typeof c.createdAt==='number'&&isFinite(c.createdAt)) return c.createdAt;
+    var m=c&&c.id?String(c.id).match(/^perso-([0-9a-z]+)(?:-|$)/i):null;
+    if(m){ var t=parseInt(m[1],36); if(isFinite(t)&&t>1000000000000&&t<9999999999999) return t; }
+    return 0;
+  }
+  /* Affichage « Mes phrases » : du plus récent au plus ancien */
+  function customNewestFirst(){
+    return customPhrases.map(function(c,i){ return {c:c,i:i}; }).sort(function(a,b){
+      var dt=customTime(b.c)-customTime(a.c);
+      if(dt) return dt;
+      return b.i-a.i;
+    }).map(function(x){ return x.c; });
+  }
   function anyEntryById(id){
     var p=phraseById(id); if(p) return p;
     var c=customById(id); if(c) return {id:c.id,fr:c.fr,mg:c.mg,en:c.en||'',custom:true};
@@ -1023,7 +1038,7 @@ body.app-locked{overflow:hidden}
     if(bankLoaded) return Promise.resolve(Object.keys(recordings).length);
     if(bankLoadPromise) return bankLoadPromise;
     bankLoadPromise=Promise.all([customReadAll(),bankReadAll()]).then(function(res){
-      customPhrases=(res[0]||[]).filter(function(c){ return c&&c.id&&c.fr&&c.mg; }).map(function(c){ return {id:String(c.id),fr:String(c.fr),mg:String(c.mg),en:c.en?String(c.en):''}; });
+      customPhrases=(res[0]||[]).filter(function(c){ return c&&c.id&&c.fr&&c.mg; }).map(function(c){ return {id:String(c.id),fr:String(c.fr),mg:String(c.mg),en:c.en?String(c.en):'',createdAt:(typeof c.createdAt==='number'&&isFinite(c.createdAt))?c.createdAt:undefined}; });
       rebuildTextMaps();
       applyRowsToRecordings(res[1]); bankLoaded=true;
       renderBank();
@@ -1064,7 +1079,7 @@ body.app-locked{overflow:hidden}
             /* Entrée personnelle du pack : recréer la phrase dans « Mes phrases » */
             if(!entry&&item&&item.fr&&item.mg){
               id=(id&&!anyEntryById(id))?id:newCustomId();
-              var def={id:id,fr:String(item.fr),mg:String(item.mg),en:item.en?String(item.en):''};
+              var def={id:id,fr:String(item.fr),mg:String(item.mg),en:item.en?String(item.en):'',createdAt:(typeof item.createdAt==='number'&&isFinite(item.createdAt))?item.createdAt:Date.now()};
               customPhrases.push(def);
               customPutOne(def).catch(function(){});
               rebuildTextMaps();
@@ -1104,7 +1119,7 @@ body.app-locked{overflow:hidden}
     });
     customPhrases.forEach(function(c){
       var rec=recordings[c.id];
-      out.push({id:c.id,fr:c.fr,mg:c.mg,en:c.en||null,categorie:'Mes phrases',personnel:true,fichier:rec?('audio/'+c.id+'.'+rec.ext):null,enregistre:!!rec});
+      out.push({id:c.id,fr:c.fr,mg:c.mg,en:c.en||null,categorie:'Mes phrases',personnel:true,createdAt:customTime(c)||null,fichier:rec?('audio/'+c.id+'.'+rec.ext):null,enregistre:!!rec});
     });
     return out;
   }
@@ -1599,7 +1614,8 @@ body.app-locked{overflow:hidden}
   }
   function renderBank(){
     var customHtml='';
-    customPhrases.forEach(function(c){ customHtml+=cardHTMLCustom(c); });
+    var orderedCustom=customNewestFirst();
+    orderedCustom.forEach(function(c){ customHtml+=cardHTMLCustom(c); });
     if(customListEl) customListEl.innerHTML=customHtml;
     var html=''; var lastCat=-1;
     PHRASES.forEach(function(p,idx){
@@ -1607,7 +1623,7 @@ body.app-locked{overflow:hidden}
       html+=cardHTML(p,idx);
     });
     bankListEl.innerHTML=html;
-    customPhrases.forEach(function(c){ wireCard(c.id); });
+    orderedCustom.forEach(function(c){ wireCard(c.id); });
     PHRASES.forEach(function(p,idx){ wireCard(padId(idx+1)); });
     applyBankFilters(); updateBankProgress(); updateRecButtons();
   }
@@ -2201,7 +2217,7 @@ body.app-locked{overflow:hidden}
       var c=customById(editingCustomId);
       if(!c){ resetCustomForm(); return; }
       c.fr=fr; c.mg=mg; c.en=en;
-      customPutOne({id:c.id,fr:c.fr,mg:c.mg,en:c.en}).catch(function(){});
+      customPutOne({id:c.id,fr:c.fr,mg:c.mg,en:c.en,createdAt:(typeof c.createdAt==='number'&&isFinite(c.createdAt))?c.createdAt:undefined}).catch(function(){});
       var rec=recordings[c.id];
       if(rec) bankPutOne({id:c.id,fr:fr,mg:mg,categorie:'Mes phrases',fichier:'audio/'+c.id+'.'+rec.ext,blob:rec.blob,mime:rec.mime,ext:rec.ext}).catch(function(){});
       rebuildTextMaps(); rebuildBankMap(); renderBank();
@@ -2209,7 +2225,7 @@ body.app-locked{overflow:hidden}
       if(customStatus) customStatus.textContent='Phrase modifiée et sauvegardée.';
       showToast('Phrase personnelle modifiée');
     } else {
-      var def={id:newCustomId(),fr:fr,mg:mg,en:en};
+      var def={id:newCustomId(),fr:fr,mg:mg,en:en,createdAt:Date.now()};
       customPhrases.push(def);
       customPutOne(def).catch(function(){});
       rebuildTextMaps(); renderBank();
